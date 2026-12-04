@@ -93,12 +93,12 @@
 
         <!-- Botão Alternar Tema (Claro / Escuro) -->
         <div class="flex items-center gap-1.5">
-          <!-- Botão Recarregar Planilha -->
+          <!-- Botão Atualizar Catálogo -->
           <button
-            id="sync-sheets-btn"
+            id="sync-catalog-btn"
             type="button"
-            title="Atualizar catálogo da planilha"
-            aria-label="Atualizar catálogo da planilha"
+            title="Atualizar catálogo de produtos"
+            aria-label="Atualizar catálogo de produtos"
             class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95"
           >
             <svg id="sync-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -128,14 +128,14 @@
         </div>
       </div>
 
-      <!-- Banner de Aviso Operacional + Status da Planilha -->
+      <!-- Banner de Aviso Operacional + Status do Catálogo -->
       <div class="bg-brand-50 dark:bg-brand-950/60 border border-brand-200/80 dark:border-brand-800/70 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs font-medium text-brand-900 dark:text-brand-200">
         <div class="flex items-center gap-2 min-w-0">
           <span class="flex-shrink-0 w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
           <span id="operational-notice" class="truncate">Pedidos até Quinta 18h • Entrega Sexta manhã</span>
         </div>
-        <span id="sheets-sync-badge" class="flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/80 dark:bg-slate-900/80 text-brand-700 dark:text-brand-300 border border-brand-200/60 dark:border-brand-800">
-          Sincronizando...
+        <span id="catalog-sync-badge" class="flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/80 dark:bg-slate-900/80 text-brand-700 dark:text-brand-300 border border-brand-200/60 dark:border-brand-800">
+          Conectando...
         </span>
       </div>
 
@@ -158,7 +158,7 @@
           Catálogo da Semana
         </h2>
         <span id="items-count-label" class="text-xs font-medium text-slate-400 dark:text-slate-500">
-          14 itens frescos
+          Carregando produtos...
         </span>
       </div>
 
@@ -477,7 +477,8 @@
       pedidoMinimo: 35.00,
       diaCorte: "Quinta 18h",
       diaEntrega: "Sexta manhã",
-      googleSheetsCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRqq-81e3NzU_IAgjVP0LCA4RqRFCqiZZrBvVoFIYqwVAxvnH4DM1yFC-MfcaghGWFed6U5Eo5r3Ytb/pub?gid=0&single=true&output=csv"
+      supabaseUrl: "https://liijvseetuztfpbqzeke.supabase.co",
+      supabasePublishableKey: "sb_publishable_7iHpQ8abUhOPUvNb3GNv7g_gdK9g8ME"
     };
 
     const STORAGE_KEYS = {
@@ -486,138 +487,94 @@
       THEME: "horta_na_porta_theme_v1"
     };
 
-    const CATALOGO_FALLBACK = [
-      {id:"1",nome:"Batata Inglesa Lavada",categoria:"Legumes",unidade:"Pacote ~1kg",preco:6.50,imagem:"",disponivel:true},
-      {id:"2",nome:"Cebola Nacional",categoria:"Legumes",unidade:"Pacote ~1kg",preco:5.90,imagem:"",disponivel:true},
-      {id:"3",nome:"Tomate Italiano Maduro",categoria:"Legumes",unidade:"Bandeja ~500g",preco:5.50,imagem:"",disponivel:true},
-      {id:"4",nome:"Alho Roxo Selecionado",categoria:"Legumes",unidade:"Pacote ~200g",preco:6.80,imagem:"",disponivel:true},
-      {id:"5",nome:"Cenoura Fresca",categoria:"Legumes",unidade:"Pacote ~500g",preco:3.90,imagem:"",disponivel:true},
-      {id:"6",nome:"Alface Crespa Hidropônica",categoria:"Verduras",unidade:"Unidade (Pé)",preco:3.50,imagem:"",disponivel:true},
-      {id:"7",nome:"Cheiro-Verde (Salsa e Cebolinha)",categoria:"Verduras",unidade:"Maço grande",preco:3.00,imagem:"",disponivel:true},
-      {id:"8",nome:"Couve Manteiga",categoria:"Verduras",unidade:"Maço",preco:3.50,imagem:"",disponivel:true},
-      {id:"9",nome:"Banana Prata",categoria:"Frutas",unidade:"Penca ~1kg",preco:7.50,imagem:"",disponivel:true},
-      {id:"10",nome:"Maçã Fuji Doce",categoria:"Frutas",unidade:"Pacote ~600g (4 un)",preco:7.90,imagem:"",disponivel:true},
-      {id:"11",nome:"Mamão Formosa",categoria:"Frutas",unidade:"Unidade (~1,2kg)",preco:8.50,imagem:"",disponivel:true},
-      {id:"12",nome:"Laranja Pera (Caldo)",categoria:"Frutas",unidade:"Saco ~1kg",preco:5.20,imagem:"",disponivel:true},
-      {id:"13",nome:"Limão Tahiti",categoria:"Frutas",unidade:"Pacote ~500g",preco:3.80,imagem:"",disponivel:true},
-      {id:"14",nome:"Abacate Manteiga",categoria:"Frutas",unidade:"Unidade (~600g)",preco:6.20,imagem:"",disponivel:true}
-    ];
-
     const state = {
-      products: [...CATALOGO_FALLBACK], cart: {}, selectedCategory: "Todos",
+      products: [], cart: {}, selectedCategory: "Todos",
       searchQuery: "", catalogSource: "loading", isLoadingCatalog: false,
       customer: {name:"",address:"",sameAddress:false,notes:""}
     };
     const CATEGORIAS = ["Todos", "Legumes", "Verduras", "Frutas"];
     let toastTimer = null;
 
-    function normalizeHeader(value) {
-      return String(value || "").replace(/^\uFEFF/, "").trim().toLowerCase()
-        .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\s_-]+/g, "");
+    function normalizeCategory(value) {
+      const raw = String(value || "Outros").trim();
+      const normalized = raw.toLocaleLowerCase("pt-BR");
+      if (normalized.includes("fruta")) return "Frutas";
+      if (normalized.includes("verdura")) return "Verduras";
+      if (normalized.includes("legume")) return "Legumes";
+      return raw || "Outros";
     }
 
-    // CSV RFC-4180: respeita aspas, vírgulas e quebras de linha dentro de células.
-    function parseCSVRows(text) {
-      const rows = []; let row = []; let cell = ""; let quoted = false;
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i], next = text[i + 1];
-        if (ch === '"') {
-          if (quoted && next === '"') { cell += '"'; i++; }
-          else quoted = !quoted;
-        } else if (ch === "," && !quoted) { row.push(cell.trim()); cell = ""; }
-        else if ((ch === "\n" || ch === "\r") && !quoted) {
-          if (ch === "\r" && next === "\n") i++;
-          row.push(cell.trim());
-          if (row.some(v => v !== "")) rows.push(row);
-          row = []; cell = "";
-        } else cell += ch;
-      }
-      if (cell.length || row.length) { row.push(cell.trim()); if (row.some(v => v !== "")) rows.push(row); }
-      return rows;
-    }
-
-    function parsePriceBR(value) {
-      if (typeof value === "number") return value;
-      let s = String(value ?? "").trim().replace(/R\$/gi, "").replace(/\s/g, "");
-      if (!s) return NaN;
-      if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
-      const n = Number(s);
-      return Number.isFinite(n) ? n : NaN;
-    }
-
-    function parseGoogleSheetsCSV(csvText) {
-      const rows = parseCSVRows(String(csvText).replace(/^\uFEFF/, ""));
-      if (rows.length < 2) throw new Error("A planilha não contém linhas de produtos.");
-      const headers = rows[0].map(normalizeHeader);
-      const index = name => headers.indexOf(name);
-      const iNome = index("nome"), iPreco = index("preco");
-      if (iNome < 0 || iPreco < 0) {
-        throw new Error("Cabeçalhos obrigatórios ausentes. Use: nome e preco.");
-      }
-      const get = (cells, key, fallback="") => {
-        const i = index(key); return i >= 0 ? String(cells[i] ?? "").trim() : fallback;
+    function mapSupabaseProduct(row) {
+      const price = Number(row.price);
+      return {
+        id: String(row.id),
+        nome: String(row.name || "").trim(),
+        categoria: normalizeCategory(row.category),
+        unidade: String(row.unit || "Unidade").trim(),
+        preco: price,
+        disponivel: row.available === true,
+        imagem: String(row.image_url || "").trim(),
+        descricao: String(row.description || "").trim(),
+        estoque: row.stock_quantity == null ? null : Number(row.stock_quantity)
       };
-      const products = [];
-      rows.slice(1).forEach((cells, rowIndex) => {
-        const nome = get(cells, "nome");
-        if (!nome) return;
-        const preco = parsePriceBR(get(cells, "preco"));
-        if (!Number.isFinite(preco) || preco < 0) return;
-        const disp = get(cells, "disponivel", "SIM").trim().toUpperCase();
-        const categoriaRaw = get(cells, "categoria", "Outros");
-        const cat = categoriaRaw.toLowerCase();
-        const categoria = cat.includes("fruta") ? "Frutas" : cat.includes("verdura") ? "Verduras" : cat.includes("legume") ? "Legumes" : (categoriaRaw || "Outros");
-        products.push({
-          id: get(cells, "id", `produto-${rowIndex + 1}`) || `produto-${rowIndex + 1}`,
-          nome, categoria, unidade: get(cells, "unidade", "Unidade"), preco,
-          disponivel: !["NAO", "NÃO", "FALSE", "0", "INATIVO", "N"].includes(disp),
-          imagem: get(cells, "imagem")
-        });
-      });
-      if (!products.length) throw new Error("Nenhum produto válido foi encontrado. Confira nome e preço.");
-      return products;
     }
 
     function setSyncStatus(status, message) {
-      const badge = document.getElementById("sheets-sync-badge");
+      const badge = document.getElementById("catalog-sync-badge");
       if (!badge) return;
       badge.textContent = message;
       const styles = {
         loading: "bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-700",
-        sheets: "bg-white/90 dark:bg-slate-900/90 text-brand-700 dark:text-brand-300 border-brand-300/70 dark:border-brand-700",
-        fallback: "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700",
+        connected: "bg-white/90 dark:bg-slate-900/90 text-brand-700 dark:text-brand-300 border-brand-300/70 dark:border-brand-700",
+        empty: "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700",
         error: "bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200 border-rose-200 dark:border-rose-700"
       };
-      badge.className = "flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border " + (styles[status] || styles.fallback);
+      badge.className = "flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border " + (styles[status] || styles.empty);
     }
 
-    async function fetchCatalogFromGoogleSheets(manualRefresh=false) {
+    async function fetchCatalogFromSupabase(manualRefresh=false) {
       if (state.isLoadingCatalog) return;
       state.isLoadingCatalog = true;
       const icon = document.getElementById("sync-icon");
       if (icon) icon.classList.add("animate-spin");
       setSyncStatus("loading", "Atualizando...");
       try {
-        const url = new URL(CONFIG_LOJA.googleSheetsCsvUrl);
-        url.searchParams.set("_", String(Date.now()));
-        const response = await fetch(url.toString(), { method:"GET", cache:"no-store", redirect:"follow" });
-        if (!response.ok) throw new Error(`Google Sheets respondeu HTTP ${response.status}`);
-        const contentType = response.headers.get("content-type") || "";
-        const csvText = await response.text();
-        if (/text\/html/i.test(contentType) || /^\s*<!doctype html|^\s*<html/i.test(csvText)) {
-          throw new Error("O Google retornou HTML em vez de CSV. Verifique se a planilha está publicada na Web.");
+        const baseUrl = CONFIG_LOJA.supabaseUrl.replace(/\/+$/, "");
+        const url = new URL(`${baseUrl}/rest/v1/products`);
+        url.searchParams.set("select", "id,name,description,price,category,unit,available,image_url,stock_quantity");
+        url.searchParams.set("available", "eq.true");
+        url.searchParams.set("order", "name.asc");
+
+        const response = await fetch(url.toString(), {
+          method: "GET",
+          headers: {
+            "apikey": CONFIG_LOJA.supabasePublishableKey,
+            "Accept": "application/json"
+          },
+          cache: "no-store"
+        });
+        if (!response.ok) {
+          let detail = "";
+          try { detail = (await response.json()).message || ""; } catch {}
+          throw new Error(`Supabase respondeu HTTP ${response.status}${detail ? `: ${detail}` : ""}`);
         }
-        const products = parseGoogleSheetsCSV(csvText);
+
+        const rows = await response.json();
+        if (!Array.isArray(rows)) throw new Error("A resposta do Supabase não está no formato esperado.");
+        const products = rows.map(mapSupabaseProduct).filter(p =>
+          p.nome && Number.isFinite(p.preco) && p.preco >= 0 && p.disponivel
+        );
+
         state.products = products;
-        state.catalogSource = "sheets";
-        setSyncStatus("sheets", "Planilha ao vivo ✓");
-        if (manualRefresh) showToast("Catálogo atualizado da planilha!", "✅");
+        state.catalogSource = "supabase";
+        setSyncStatus(products.length ? "connected" : "empty", products.length ? "Supabase conectado ✓" : "Sem produtos disponíveis");
+        if (manualRefresh) showToast(products.length ? "Catálogo atualizado!" : "Nenhum produto disponível no momento.", products.length ? "✅" : "ℹ️");
       } catch (error) {
-        console.error("Falha ao sincronizar Google Sheets:", error);
-        state.products = [...CATALOGO_FALLBACK];
-        state.catalogSource = "fallback";
-        setSyncStatus("fallback", "Modo offline");
-        if (manualRefresh) showToast("Falha ao acessar a planilha. Catálogo offline carregado.", "⚠️");
+        console.error("Falha ao carregar produtos do Supabase:", error);
+        state.products = [];
+        state.catalogSource = "error";
+        setSyncStatus("error", "Falha na conexão");
+        if (manualRefresh) showToast("Não foi possível carregar o catálogo. Verifique a conexão.", "⚠️");
       } finally {
         state.isLoadingCatalog = false;
         if (icon) icon.classList.remove("animate-spin");
@@ -695,7 +652,30 @@
       const products=state.products.filter(p=>p.disponivel&&(state.selectedCategory==="Todos"||p.categoria===state.selectedCategory)&&(`${p.nome} ${p.unidade} ${p.categoria}`).toLocaleLowerCase("pt-BR").includes(q));
       document.getElementById("catalog-heading").textContent=state.selectedCategory==="Todos"?"Catálogo da Semana":state.selectedCategory;
       document.getElementById("items-count-label").textContent=`${products.length} ${products.length===1?"item":"itens"}`;
-      if(!products.length){list.innerHTML="";empty.classList.remove("hidden");return;} empty.classList.add("hidden");
+      if(!products.length){
+        list.innerHTML="";
+        empty.classList.remove("hidden");
+        const heading = empty.querySelector("h3");
+        const description = empty.querySelector("p");
+        const resetButton = document.getElementById("reset-filters-btn");
+        if (state.catalogSource === "error") {
+          heading.textContent = "Não foi possível carregar o catálogo";
+          description.textContent = "Verifique sua conexão ou tente atualizar os produtos novamente.";
+          if (resetButton) resetButton.textContent = "Tentar novamente";
+        } else if (state.catalogSource === "supabase" && state.products.length === 0) {
+          heading.textContent = "Nenhum produto disponível";
+          description.textContent = "Volte mais tarde para conferir os produtos disponíveis.";
+          if (resetButton) resetButton.classList.add("hidden");
+        } else {
+          heading.textContent = "Nenhum item encontrado";
+          description.textContent = "Tente buscar por outro nome ou volte para a aba Todos.";
+          if (resetButton) { resetButton.textContent = "Mostrar todos os itens"; resetButton.classList.remove("hidden"); }
+        }
+        return;
+      }
+      empty.classList.add("hidden");
+      const resetButton = document.getElementById("reset-filters-btn");
+      if (resetButton) resetButton.classList.remove("hidden");
       list.innerHTML=products.map(p=>{
         const qty=state.cart[String(p.id)]||0;
         const media=p.imagem?`<img src="${escapeHtml(p.imagem)}" alt="${escapeHtml(p.nome)}" loading="lazy" class="w-full h-full object-cover" onerror="this.replaceWith(document.createTextNode('${getEmoji(p)}'))">`:`<span class="text-3xl">${getEmoji(p)}</span>`;
@@ -764,9 +744,9 @@
       document.getElementById("same-address-checkbox").checked=!!state.customer.sameAddress;
       renderCategoryTabs(); renderProducts(); renderFooter(); renderModalCart();
       document.getElementById("theme-toggle-btn").addEventListener("click",toggleTheme);
-      document.getElementById("sync-sheets-btn").addEventListener("click",()=>fetchCatalogFromGoogleSheets(true));
+      document.getElementById("sync-catalog-btn").addEventListener("click",()=>fetchCatalogFromSupabase(true));
       document.getElementById("product-search")?.addEventListener("input",e=>{state.searchQuery=e.target.value;renderProducts();});
-      document.getElementById("reset-filters-btn").addEventListener("click",()=>{state.selectedCategory="Todos";state.searchQuery="";const input=document.getElementById("product-search");if(input)input.value="";renderCategoryTabs();renderProducts();});
+      document.getElementById("reset-filters-btn").addEventListener("click",()=>{if(state.catalogSource==="error"){fetchCatalogFromSupabase(true);return;}state.selectedCategory="Todos";state.searchQuery="";const input=document.getElementById("product-search");if(input)input.value="";renderCategoryTabs();renderProducts();});
       document.getElementById("open-cart-btn").addEventListener("click",openModal);
       document.getElementById("close-modal-btn").addEventListener("click",closeModal);
       document.getElementById("modal-backdrop").addEventListener("click",closeModal);
@@ -777,7 +757,7 @@
       ["customer-name","customer-address","customer-notes"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{state.customer.name=document.getElementById("customer-name").value;state.customer.address=document.getElementById("customer-address").value;state.customer.notes=document.getElementById("customer-notes").value;saveCustomerToStorage();validateCheckoutForm();}));
       document.getElementById("same-address-checkbox").addEventListener("change",e=>{state.customer.sameAddress=e.target.checked;saveCustomerToStorage();validateCheckoutForm();});
       document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
-      fetchCatalogFromGoogleSheets(false);
+      fetchCatalogFromSupabase(false);
     }
     document.addEventListener("DOMContentLoaded",initApp);
   </script>
