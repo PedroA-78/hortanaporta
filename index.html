@@ -141,6 +141,9 @@
 
       <!-- Barra de Busca -->
       <div class="mt-2.5 relative">
+        <input id="product-search" type="search" placeholder="Buscar frutas, legumes..." aria-label="Buscar produtos"
+          class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-brand-500 text-slate-900 dark:text-white" />
+      </div>
 
       <!-- Abas Horizontais de Categoria -->
       <nav aria-label="Categorias de produtos" class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="category-tabs">
@@ -461,1041 +464,322 @@
     </div>
   </div>
 
-  <!-- ================= LÓGICA DA APLICAÇÃO (JAVASCRIPT ES6+) ================= -->
+  <!-- ================= LÓGICA DA APLICAÇÃO ================= -->
   <script>
-    /**
-     * ============================================================================
-     * 1. CONFIGURAÇÃO DA LOJA (EDITE AQUI EM SEGUNDOS)
-     * ============================================================================
-     */
+    "use strict";
+
     const CONFIG_LOJA = {
       nomeLoja: "Horta na Porta",
-      whatsappNumero: "5511999999999", // Apenas números com DDI (55) + DDD + Número
+      whatsappNumero: "5511999999999",
       chavePix: "11999999999",
       tipoChavePix: "Celular",
       nomeRecebedorPix: "Horta na Porta Hortifruti",
-      pedidoMinimo: 35.00, // Valor mínimo em Reais para liberar o envio
+      pedidoMinimo: 35.00,
       diaCorte: "Quinta 18h",
       diaEntrega: "Sexta manhã",
       googleSheetsCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRqq-81e3NzU_IAgjVP0LCA4RqRFCqiZZrBvVoFIYqwVAxvnH4DM1yFC-MfcaghGWFed6U5Eo5r3Ytb/pub?gid=0&single=true&output=csv"
     };
 
-    /**
-     * ============================================================================
-     * 2. CATÁLOGO FALLBACK OFFLINE (USADO APENAS SE A PLANILHA FALHAR)
-     * ============================================================================
-     */
-    const CATALOGO_FALLBACK = [
-      { id: "1", nome: "Batata Inglesa Lavada", categoria: "Legumes", unidade: "Pacote ~1kg", preco: 6.50, imagem: "", disponivel: true },
-      { id: "2", nome: "Cebola Nacional", categoria: "Legumes", unidade: "Pacote ~1kg", preco: 5.90, imagem: "", disponivel: true },
-      { id: "3", nome: "Tomate Italiano Maduro", categoria: "Legumes", unidade: "Bandeja ~500g", preco: 5.50, imagem: "", disponivel: true },
-      { id: "4", nome: "Alho Roxo Selecionado", categoria: "Legumes", unidade: "Pacote ~200g", preco: 6.80, imagem: "", disponivel: true },
-      { id: "5", nome: "Cenoura Fresca", categoria: "Legumes", unidade: "Pacote ~500g", preco: 3.90, imagem: "", disponivel: true },
-      { id: "6", nome: "Alface Crespa Hidropônica", categoria: "Verduras", unidade: "Unidade (Pé)", preco: 3.50, imagem: "", disponivel: true },
-      { id: "7", nome: "Cheiro-Verde (Salsa e Cebolinha)", categoria: "Verduras", unidade: "Maço grande", preco: 3.00, imagem: "", disponivel: true },
-      { id: "8", nome: "Couve Manteiga", categoria: "Verduras", unidade: "Maço", preco: 3.50, imagem: "", disponivel: true },
-      { id: "9", nome: "Banana Prata", categoria: "Frutas", unidade: "Penca ~1kg", preco: 7.50, imagem: "", disponivel: true },
-      { id: "10", nome: "Maçã Fuji Doce", categoria: "Frutas", unidade: "Pacote ~600g (4 un)", preco: 7.90, imagem: "", disponivel: true },
-      { id: "11", nome: "Mamão Formosa", categoria: "Frutas", unidade: "Unidade (~1,2kg)", preco: 8.50, imagem: "", disponivel: true },
-      { id: "12", nome: "Laranja Pera (Caldo)", categoria: "Frutas", unidade: "Saco ~1kg", preco: 5.20, imagem: "", disponivel: true },
-      { id: "13", nome: "Limão Tahiti", categoria: "Frutas", unidade: "Pacote ~500g", preco: 3.80, imagem: "", disponivel: true },
-      { id: "14", nome: "Abacate Manteiga", categoria: "Frutas", unidade: "Unidade (~600g)", preco: 6.20, imagem: "", disponivel: true }
-    ];
-
-    // Lista ativa de produtos em memória (populada via Google Sheets ou fallback)
-    let catalogoProdutos = [...CATALOGO_FALLBACK];
-
-    /**
-     * ============================================================================
-     * 3. ESTADO DA APLICAÇÃO E CHAVES DE STORAGE
-     * ============================================================================
-     */
     const STORAGE_KEYS = {
       CART: "horta_na_porta_cart_v1",
       CUSTOMER: "horta_na_porta_customer_v1",
       THEME: "horta_na_porta_theme_v1"
     };
 
+    const CATALOGO_FALLBACK = [
+      {id:"1",nome:"Batata Inglesa Lavada",categoria:"Legumes",unidade:"Pacote ~1kg",preco:6.50,imagem:"",disponivel:true},
+      {id:"2",nome:"Cebola Nacional",categoria:"Legumes",unidade:"Pacote ~1kg",preco:5.90,imagem:"",disponivel:true},
+      {id:"3",nome:"Tomate Italiano Maduro",categoria:"Legumes",unidade:"Bandeja ~500g",preco:5.50,imagem:"",disponivel:true},
+      {id:"4",nome:"Alho Roxo Selecionado",categoria:"Legumes",unidade:"Pacote ~200g",preco:6.80,imagem:"",disponivel:true},
+      {id:"5",nome:"Cenoura Fresca",categoria:"Legumes",unidade:"Pacote ~500g",preco:3.90,imagem:"",disponivel:true},
+      {id:"6",nome:"Alface Crespa Hidropônica",categoria:"Verduras",unidade:"Unidade (Pé)",preco:3.50,imagem:"",disponivel:true},
+      {id:"7",nome:"Cheiro-Verde (Salsa e Cebolinha)",categoria:"Verduras",unidade:"Maço grande",preco:3.00,imagem:"",disponivel:true},
+      {id:"8",nome:"Couve Manteiga",categoria:"Verduras",unidade:"Maço",preco:3.50,imagem:"",disponivel:true},
+      {id:"9",nome:"Banana Prata",categoria:"Frutas",unidade:"Penca ~1kg",preco:7.50,imagem:"",disponivel:true},
+      {id:"10",nome:"Maçã Fuji Doce",categoria:"Frutas",unidade:"Pacote ~600g (4 un)",preco:7.90,imagem:"",disponivel:true},
+      {id:"11",nome:"Mamão Formosa",categoria:"Frutas",unidade:"Unidade (~1,2kg)",preco:8.50,imagem:"",disponivel:true},
+      {id:"12",nome:"Laranja Pera (Caldo)",categoria:"Frutas",unidade:"Saco ~1kg",preco:5.20,imagem:"",disponivel:true},
+      {id:"13",nome:"Limão Tahiti",categoria:"Frutas",unidade:"Pacote ~500g",preco:3.80,imagem:"",disponivel:true},
+      {id:"14",nome:"Abacate Manteiga",categoria:"Frutas",unidade:"Unidade (~600g)",preco:6.20,imagem:"",disponivel:true}
+    ];
+
     const state = {
-      cart: {}, // Formato: { "1": 2, "9": 1 }
-      selectedCategory: "Todos",
-      searchQuery: "",
-      isLoadingSheets: false,
-      dataSource: "loading", // "sheets" | "fallback" | "loading"
-      customer: {
-        name: "",
-        address: "",
-        sameAddress: false,
-        notes: ""
-      }
+      products: [...CATALOGO_FALLBACK], cart: {}, selectedCategory: "Todos",
+      searchQuery: "", catalogSource: "loading", isLoadingCatalog: false,
+      customer: {name:"",address:"",sameAddress:false,notes:""}
     };
-
     const CATEGORIAS = ["Todos", "Legumes", "Verduras", "Frutas"];
+    let toastTimer = null;
 
-    /**
-     * ============================================================================
-     * 3.1 PARSER CSV RFC-4180 ROBUSTO + LEITURA DO GOOGLE SHEETS (COM CORS FALLBACK)
-     * ============================================================================
-     */
-    function parseCSVLine(line, delimiter = ",") {
-      const result = [];
-      let current = "";
-      let inQuotes = false;
-
-      for (let i = 0; i < line.length; i++) {
-        const char = line[i];
-        const nextChar = line[i + 1];
-
-        if (char === '"') {
-          if (inQuotes && nextChar === '"') {
-            current += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-        } else if (char === delimiter && !inQuotes) {
-          result.push(current.trim());
-          current = "";
-        } else {
-          current += char;
-        }
-      }
-      result.push(current.trim());
-      return result;
+    function normalizeHeader(value) {
+      return String(value || "").replace(/^\uFEFF/, "").trim().toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\s_-]+/g, "");
     }
 
-    function parsePriceBR(rawPrice) {
-      if (typeof rawPrice === "number") return rawPrice;
-      if (!rawPrice) return 0;
-      // Remove R$, espaços e converte vírgula decimal ("6,50") para ponto (6.50)
-      const cleaned = String(rawPrice)
-        .replace(/R\$/gi, "")
-        .replace(/\s+/g, "")
-        .replace(/\.(?=\d{3}(?:,|$))/g, "") // remove separador de milhar se houver
-        .replace(",", ".");
-      const num = parseFloat(cleaned);
-      return Number.isFinite(num) ? num : 0;
+    // CSV RFC-4180: respeita aspas, vírgulas e quebras de linha dentro de células.
+    function parseCSVRows(text) {
+      const rows = []; let row = []; let cell = ""; let quoted = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (ch === '"') {
+          if (quoted && next === '"') { cell += '"'; i++; }
+          else quoted = !quoted;
+        } else if (ch === "," && !quoted) { row.push(cell.trim()); cell = ""; }
+        else if ((ch === "\n" || ch === "\r") && !quoted) {
+          if (ch === "\r" && next === "\n") i++;
+          row.push(cell.trim());
+          if (row.some(v => v !== "")) rows.push(row);
+          row = []; cell = "";
+        } else cell += ch;
+      }
+      if (cell.length || row.length) { row.push(cell.trim()); if (row.some(v => v !== "")) rows.push(row); }
+      return rows;
+    }
+
+    function parsePriceBR(value) {
+      if (typeof value === "number") return value;
+      let s = String(value ?? "").trim().replace(/R\$/gi, "").replace(/\s/g, "");
+      if (!s) return NaN;
+      if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+      const n = Number(s);
+      return Number.isFinite(n) ? n : NaN;
     }
 
     function parseGoogleSheetsCSV(csvText) {
-      const lines = csvText
-        .replace(/\r\n/g, "\n")
-        .replace(/\r/g, "\n")
-        .split("\n")
-        .filter((l) => l.trim().length > 0);
-
-      if (lines.length < 2) return [];
-
-      // Detecta automaticamente separador (vírgula ou ponto-e-vírgula) fora de aspas
-      const headerLine = lines[0];
-      const commaCount = (headerLine.match(/,/g) || []).length;
-      const semiCount = (headerLine.match(/;/g) || []).length;
-      const delimiter = semiCount > commaCount ? ";" : ",";
-
-      const headers = parseCSVLine(headerLine, delimiter).map((h) =>
-        h.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim()
-      );
-
-      const idxId = headers.indexOf("id");
-      const idxNome = headers.indexOf("nome");
-      const idxCategoria = headers.indexOf("categoria");
-      const idxUnidade = headers.indexOf("unidade");
-      const idxPreco = headers.indexOf("preco");
-      const idxDisponivel = headers.indexOf("disponivel");
-      const idxImagem = headers.indexOf("imagem");
-
-      if (idxNome === -1 || idxPreco === -1) {
-        throw new Error("Cabeçalhos 'nome' ou 'preco' não encontrados na planilha.");
+      const rows = parseCSVRows(String(csvText).replace(/^\uFEFF/, ""));
+      if (rows.length < 2) throw new Error("A planilha não contém linhas de produtos.");
+      const headers = rows[0].map(normalizeHeader);
+      const index = name => headers.indexOf(name);
+      const iNome = index("nome"), iPreco = index("preco");
+      if (iNome < 0 || iPreco < 0) {
+        throw new Error("Cabeçalhos obrigatórios ausentes. Use: nome e preco.");
       }
-
-      const items = [];
-      for (let i = 1; i < lines.length; i++) {
-        const cols = parseCSVLine(lines[i], delimiter);
-        const nome = (cols[idxNome] || "").trim();
-        if (!nome) continue;
-
-        const id = idxId !== -1 && cols[idxId] ? String(cols[idxId]).trim() : String(i);
-        const categoriaRaw = idxCategoria !== -1 && cols[idxCategoria] ? cols[idxCategoria].trim() : "Outros";
-        // Capitaliza primeira letra da categoria
-        const categoria = categoriaRaw.charAt(0).toUpperCase() + categoriaRaw.slice(1).toLowerCase();
-        const unidade = idxUnidade !== -1 && cols[idxUnidade] ? cols[idxUnidade].trim() : "Unidade";
-        const preco = parsePriceBR(cols[idxPreco]);
-        const dispRaw = idxDisponivel !== -1 && cols[idxDisponivel] ? cols[idxDisponivel].trim().toUpperCase() : "SIM";
-        const disponivel = dispRaw !== "NAO" && dispRaw !== "NÃO" && dispRaw !== "FALSE" && dispRaw !== "0";
-        const imagem = idxImagem !== -1 && cols[idxImagem] ? cols[idxImagem].trim() : "";
-
-        items.push({
-          id,
-          nome,
-          categoria,
-          unidade,
-          preco,
-          disponivel,
-          imagem
-        });
-      }
-
-      return items;
-    }
-
-    async function fetchCatalogFromGoogleSheets(manualRefresh = false) {
-      const badgeEl = document.getElementById("sheets-sync-badge");
-      const syncIcon = document.getElementById("sync-icon");
-
-      state.isLoadingSheets = true;
-      if (syncIcon) syncIcon.classList.add("animate-spin");
-      if (badgeEl) {
-        badgeEl.textContent = "Atualizando...";
-        badgeEl.className = "flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-700";
-      }
-
-      const cacheBusterUrl = `${CONFIG_LOJA.googleSheetsCsvUrl}&t=${Date.now()}`;
-      const urlsToTry = [
-        cacheBusterUrl,
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(cacheBusterUrl)}`,
-        `https://corsproxy.io/?${encodeURIComponent(cacheBusterUrl)}`
-      ];
-
-      let loadedItems = null;
-
-      for (const url of urlsToTry) {
-        try {
-          const response = await fetch(url, { cache: "no-store" });
-          if (!response.ok) continue;
-          const csvText = await response.text();
-          // Garante que não recebeu HTML de erro/login
-          if (csvText.trim().startsWith("<!DOCTYPE") || csvText.trim().startsWith("<html")) continue;
-
-          const parsed = parseGoogleSheetsCSV(csvText);
-          if (parsed && parsed.length > 0) {
-            loadedItems = parsed;
-            break;
-          }
-        } catch (err) {
-          console.warn("Tentativa de leitura da planilha falhou, tentando próxima rota:", err);
-        }
-      }
-
-      state.isLoadingSheets = false;
-      if (syncIcon) syncIcon.classList.remove("animate-spin");
-
-      if (loadedItems && loadedItems.length > 0) {
-        catalogoProdutos = loadedItems;
-        state.dataSource = "sheets";
-        if (badgeEl) {
-          badgeEl.textContent = "Planilha ao vivo ✓";
-          badgeEl.className = "flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/90 dark:bg-slate-900/90 text-brand-700 dark:text-brand-300 border border-brand-300/70 dark:border-brand-700";
-        }
-        if (manualRefresh) showToast("Catálogo atualizado da planilha!", "✅");
-      } else {
-        catalogoProdutos = [...CATALOGO_FALLBACK];
-        state.dataSource = "fallback";
-        if (badgeEl) {
-          badgeEl.textContent = "Modo Offline";
-          badgeEl.className = "flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300";
-        }
-        if (manualRefresh) showToast("Não foi possível acessar a planilha agora.", "⚠️");
-      }
-
-      // Revalida carrinho com base nos IDs carregados e atualiza UI
-      sanitizeCartWithCatalog();
-      renderCategoryTabs();
-      renderProducts();
-      renderFooter();
-      renderModalCart();
-    }
-
-    function sanitizeCartWithCatalog() {
-      const validIds = new Set(catalogoProdutos.filter((p) => p.disponivel).map((p) => String(p.id)));
-      let changed = false;
-      Object.keys(state.cart).forEach((id) => {
-        if (!validIds.has(String(id))) {
-          delete state.cart[id];
-          changed = true;
-        }
-      });
-      if (changed) saveCartToStorage();
-    }
-
-    /**
-     * ============================================================================
-     * 4. UTILITÁRIOS (MOEDA, CLIPBOARD E TOAST)
-     * ============================================================================
-     */
-    const CATALOGO_FALLBACK = [
-      { id: "1", nome: "Batata Inglesa Lavada", categoria: "Legumes", unidade: "Pacote ~1kg", preco: 6.50, disponivel: true, imagem: "" },
-      { id: "2", nome: "Cebola Nacional", categoria: "Legumes", unidade: "Pacote ~1kg", preco: 5.90, disponivel: true, imagem: "" },
-      { id: "3", nome: "Tomate Italiano Maduro", categoria: "Legumes", unidade: "Bandeja ~500g", preco: 5.50, disponivel: true, imagem: "" },
-      { id: "4", nome: "Alho Roxo Selecionado", categoria: "Legumes", unidade: "Pacote ~200g", preco: 6.80, disponivel: true, imagem: "" },
-      { id: "5", nome: "Cenoura Fresca", categoria: "Legumes", unidade: "Pacote ~500g", preco: 3.90, disponivel: true, imagem: "" },
-      { id: "6", nome: "Alface Crespa Hidropônica", categoria: "Verduras", unidade: "Unidade (Pé)", preco: 3.50, disponivel: true, imagem: "" },
-      { id: "7", nome: "Cheiro-Verde (Salsa e Cebolinha)", categoria: "Verduras", unidade: "Maço grande", preco: 3.00, disponivel: true, imagem: "" },
-      { id: "8", nome: "Couve Manteiga", categoria: "Verduras", unidade: "Maço", preco: 3.50, disponivel: true, imagem: "" },
-      { id: "9", nome: "Banana Prata", categoria: "Frutas", unidade: "Penca ~1kg", preco: 7.50, disponivel: true, imagem: "" },
-      { id: "10", nome: "Maçã Fuji Doce", categoria: "Frutas", unidade: "Pacote ~600g (4 un)", preco: 7.90, disponivel: true, imagem: "" },
-      { id: "11", nome: "Mamão Formosa", categoria: "Frutas", unidade: "Unidade (~1,2kg)", preco: 8.50, disponivel: true, imagem: "" },
-      { id: "12", nome: "Laranja Pera (Caldo)", categoria: "Frutas", unidade: "Saco ~1kg", preco: 5.20, disponivel: true, imagem: "" },
-      { id: "13", nome: "Limão Tahiti", categoria: "Frutas", unidade: "Pacote ~500g", preco: 3.80, disponivel: true, imagem: "" },
-      { id: "14", nome: "Abacate Manteiga", categoria: "Frutas", unidade: "Unidade (~600g)", preco: 6.20, disponivel: true, imagem: "" }
-    ];
-
-    /**
-     * ============================================================================
-     * 3. ESTADO DA APLICAÇÃO E CHAVES DE STORAGE
-     * ============================================================================
-     */
-    const STORAGE_KEYS = {
-      CART: "horta_na_porta_cart_v2",
-      CUSTOMER: "horta_na_porta_customer_v2",
-      THEME: "horta_na_porta_theme_v1"
-    };
-
-    const state = {
-      products: [...CATALOGO_FALLBACK],
-      isLoadingCatalog: true,
-      catalogSource: "loading", // 'sheets' | 'fallback' | 'error'
-      cart: {}, // Formato: { "1": 2, "9": 1 }
-      selectedCategory: "Todos",
-      searchQuery: "",
-      customer: {
-        name: "",
-        phone: "",
-        address: "",
-        notes: "",
-        sameAddress: false
-      }
-    };
-
-    const CATEGORIAS = ["Todos", "Legumes", "Verduras", "Frutas"];
-
-    /**
-     * ============================================================================
-     * 4. PARSER DE CSV E SINCRONIZAÇÃO COM GOOGLE SHEETS
-     * ============================================================================
-     */
-    function getVisualFallback(product) {
-      const name = product.nome.toLowerCase();
-      const cat = product.categoria.toLowerCase();
-
-      if (name.includes("batata")) return { emoji: "🥔", bg: "bg-amber-100/80 dark:bg-amber-900/30" };
-      if (name.includes("cebola")) return { emoji: "🧅", bg: "bg-orange-100/80 dark:bg-orange-900/30" };
-      if (name.includes("tomate")) return { emoji: "🍅", bg: "bg-rose-100/80 dark:bg-rose-900/30" };
-      if (name.includes("alho")) return { emoji: "🧄", bg: "bg-purple-100/80 dark:bg-purple-900/30" };
-      if (name.includes("cenoura")) return { emoji: "🥕", bg: "bg-orange-100/80 dark:bg-orange-900/30" };
-      if (name.includes("alface") || name.includes("couve") || name.includes("rúcula")) return { emoji: "🥬", bg: "bg-emerald-100/80 dark:bg-emerald-900/30" };
-      if (name.includes("cheiro") || name.includes("salsa") || name.includes("coentro")) return { emoji: "🌿", bg: "bg-green-100/80 dark:bg-green-900/30" };
-      if (name.includes("banana")) return { emoji: "🍌", bg: "bg-yellow-100/80 dark:bg-yellow-900/30" };
-      if (name.includes("maçã") || name.includes("maca")) return { emoji: "🍎", bg: "bg-red-100/80 dark:bg-red-900/30" };
-      if (name.includes("mamão") || name.includes("mamao")) return { emoji: "🍈", bg: "bg-amber-100/80 dark:bg-amber-900/30" };
-      if (name.includes("laranja") || name.includes("tangerina") || name.includes("mexerica")) return { emoji: "🍊", bg: "bg-orange-100/80 dark:bg-orange-900/30" };
-      if (name.includes("limão") || name.includes("limao")) return { emoji: "🍋", bg: "bg-lime-100/80 dark:bg-lime-900/30" };
-      if (name.includes("abacate")) return { emoji: "🥑", bg: "bg-emerald-100/80 dark:bg-emerald-900/30" };
-      if (name.includes("uva")) return { emoji: "🍇", bg: "bg-purple-100/80 dark:bg-purple-900/30" };
-      if (name.includes("morango")) return { emoji: "🍓", bg: "bg-rose-100/80 dark:bg-rose-900/30" };
-      if (name.includes("abacaxi")) return { emoji: "🍍", bg: "bg-yellow-100/80 dark:bg-yellow-900/30" };
-      if (name.includes("melancia")) return { emoji: "🍉", bg: "bg-red-100/80 dark:bg-red-900/30" };
-
-      if (cat.includes("fruta")) return { emoji: "🍎", bg: "bg-rose-100/70 dark:bg-rose-900/30" };
-      if (cat.includes("verdura")) return { emoji: "🥬", bg: "bg-emerald-100/70 dark:bg-emerald-900/30" };
-      return { emoji: "🥕", bg: "bg-amber-100/70 dark:bg-amber-900/30" };
-    }
-
-    /**
-     * Parser RFC-4180 leve que suporta aspas duplas com vírgulas internas e quebras \r\n ou \n
-     */
-    function parseCSV(csvText) {
-      const rows = [];
-      let currentRow = [];
-      let currentVal = "";
-      let insideQuotes = false;
-
-      for (let i = 0; i < csvText.length; i++) {
-        const char = csvText[i];
-        const nextChar = csvText[i + 1];
-
-        if (char === '"') {
-          if (insideQuotes && nextChar === '"') {
-            currentVal += '"';
-            i++;
-          } else {
-            insideQuotes = !insideQuotes;
-          }
-        } else if (char === "," && !insideQuotes) {
-          currentRow.push(currentVal.trim());
-          currentVal = "";
-        } else if ((char === "\n" || (char === "\r" && nextChar === "\n")) && !insideQuotes) {
-          if (char === "\r") i++;
-          currentRow.push(currentVal.trim());
-          if (currentRow.some((cell) => cell !== "")) {
-            rows.push(currentRow);
-          }
-          currentRow = [];
-          currentVal = "";
-        } else if (char !== "\r") {
-          currentVal += char;
-        }
-      }
-
-      if (currentVal !== "" || currentRow.length > 0) {
-        currentRow.push(currentVal.trim());
-        if (currentRow.some((cell) => cell !== "")) {
-          rows.push(currentRow);
-        }
-      }
-
-      if (rows.length < 2) return [];
-
-      // Normaliza cabeçalhos (remove acentos e deixa em minúsculo)
-      const headers = rows[0].map((h) =>
-        h.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim()
-      );
-
+      const get = (cells, key, fallback="") => {
+        const i = index(key); return i >= 0 ? String(cells[i] ?? "").trim() : fallback;
+      };
       const products = [];
-
-      for (let r = 1; r < rows.length; r++) {
-        const cols = rows[r];
-        const rowObj = {};
-        headers.forEach((header, idx) => {
-          rowObj[header] = cols[idx] !== undefined ? cols[idx].trim() : "";
-        });
-
-        const nome = rowObj.nome || "";
-        if (!nome) continue;
-
-        // Valida disponibilidade (aceita SIM, S, TRUE, 1)
-        const dispRaw = (rowObj.disponivel || "SIM").toUpperCase();
-        const disponivel = ["SIM", "S", "TRUE", "1", "ATIVO"].includes(dispRaw);
-
-        // Converte preço ("6,50", "R$ 6,50", "6.50") para float
-        const precoLimpo = (rowObj.preco || "0")
-          .replace(/R\$/gi, "")
-          .replace(/\s+/g, "")
-          .replace(",", ".");
-        const preco = parseFloat(precoLimpo);
-
-        if (isNaN(preco) || preco <= 0) continue;
-
-        // Normaliza categoria para bater com as abas
-        let categoria = rowObj.categoria || "Legumes";
-        const catLower = categoria.toLowerCase();
-        if (catLower.includes("fruta")) categoria = "Frutas";
-        else if (catLower.includes("verdura")) categoria = "Verduras";
-        else if (catLower.includes("legume")) categoria = "Legumes";
-
+      rows.slice(1).forEach((cells, rowIndex) => {
+        const nome = get(cells, "nome");
+        if (!nome) return;
+        const preco = parsePriceBR(get(cells, "preco"));
+        if (!Number.isFinite(preco) || preco < 0) return;
+        const disp = get(cells, "disponivel", "SIM").trim().toUpperCase();
+        const categoriaRaw = get(cells, "categoria", "Outros");
+        const cat = categoriaRaw.toLowerCase();
+        const categoria = cat.includes("fruta") ? "Frutas" : cat.includes("verdura") ? "Verduras" : cat.includes("legume") ? "Legumes" : (categoriaRaw || "Outros");
         products.push({
-          id: rowObj.id || `prod-${r}`,
-          nome,
-          categoria,
-          unidade: rowObj.unidade || "Unidade",
-          preco,
-          disponivel,
-          imagem: rowObj.imagem || ""
+          id: get(cells, "id", `produto-${rowIndex + 1}`) || `produto-${rowIndex + 1}`,
+          nome, categoria, unidade: get(cells, "unidade", "Unidade"), preco,
+          disponivel: !["NAO", "NÃO", "FALSE", "0", "INATIVO", "N"].includes(disp),
+          imagem: get(cells, "imagem")
         });
-      }
-
+      });
+      if (!products.length) throw new Error("Nenhum produto válido foi encontrado. Confira nome e preço.");
       return products;
     }
 
-    function updateSyncBadge() {
-      const badge = document.getElementById("sync-status-badge");
+    function setSyncStatus(status, message) {
+      const badge = document.getElementById("sheets-sync-badge");
       if (!badge) return;
-
-      if (state.catalogSource === "sheets") {
-        badge.innerHTML = `
-          <span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span>
-          <span class="text-brand-700 dark:text-brand-400">Catálogo sincronizado com a planilha</span>
-        `;
-      } else if (state.catalogSource === "fallback") {
-        badge.innerHTML = `
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-          <span>Modo demonstração — preencha a planilha para atualizar</span>
-        `;
-      } else {
-        badge.innerHTML = `
-          <span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-ping"></span>
-          <span>Sincronizando catálogo...</span>
-        `;
-      }
+      badge.textContent = message;
+      const styles = {
+        loading: "bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-700",
+        sheets: "bg-white/90 dark:bg-slate-900/90 text-brand-700 dark:text-brand-300 border-brand-300/70 dark:border-brand-700",
+        fallback: "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700",
+        error: "bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200 border-rose-200 dark:border-rose-700"
+      };
+      badge.className = "flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border " + (styles[status] || styles.fallback);
     }
 
-    async function fetchCatalogFromSheets(isManualRefresh = false) {
-      const refreshIcon = document.getElementById("refresh-icon");
-      if (refreshIcon) refreshIcon.classList.add("animate-spin");
-
-      state.catalogSource = "loading";
-      updateSyncBadge();
-
+    async function fetchCatalogFromGoogleSheets(manualRefresh=false) {
+      if (state.isLoadingCatalog) return;
+      state.isLoadingCatalog = true;
+      const icon = document.getElementById("sync-icon");
+      if (icon) icon.classList.add("animate-spin");
+      setSyncStatus("loading", "Atualizando...");
       try {
-        // Adiciona timestamp para evitar cache antigo ao clicar em atualizar
-        const separator = CONFIG_LOJA.sheetsCsvUrl.includes("?") ? "&" : "?";
-        const urlWithCacheBust = `${CONFIG_LOJA.sheetsCsvUrl}${separator}_t=${Date.now()}`;
-
-        const response = await fetch(urlWithCacheBust, { cache: "no-store" });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
+        const url = new URL(CONFIG_LOJA.googleSheetsCsvUrl);
+        url.searchParams.set("_", String(Date.now()));
+        const response = await fetch(url.toString(), { method:"GET", cache:"no-store", redirect:"follow" });
+        if (!response.ok) throw new Error(`Google Sheets respondeu HTTP ${response.status}`);
+        const contentType = response.headers.get("content-type") || "";
         const csvText = await response.text();
-        const parsedProducts = parseCSV(csvText);
-
-        if (parsedProducts.length > 0) {
-          state.products = parsedProducts;
-          state.catalogSource = "sheets";
-          if (isManualRefresh) showToast("Catálogo atualizado da planilha!", "✅");
-        } else {
-          // Planilha ainda está vazia ou só tem cabeçalho -> usa fallback
-          state.products = [...CATALOGO_FALLBACK];
-          state.catalogSource = "fallback";
-          if (isManualRefresh) showToast("Planilha vazia — exibindo catálogo modelo.", "ℹ️");
+        if (/text\/html/i.test(contentType) || /^\s*<!doctype html|^\s*<html/i.test(csvText)) {
+          throw new Error("O Google retornou HTML em vez de CSV. Verifique se a planilha está publicada na Web.");
         }
+        const products = parseGoogleSheetsCSV(csvText);
+        state.products = products;
+        state.catalogSource = "sheets";
+        setSyncStatus("sheets", "Planilha ao vivo ✓");
+        if (manualRefresh) showToast("Catálogo atualizado da planilha!", "✅");
       } catch (error) {
-        console.warn("Não foi possível ler a planilha do Google Sheets. Usando catálogo fallback:", error);
+        console.error("Falha ao sincronizar Google Sheets:", error);
         state.products = [...CATALOGO_FALLBACK];
         state.catalogSource = "fallback";
-        if (isManualRefresh) showToast("Usando catálogo offline de demonstração.", "⚠️");
+        setSyncStatus("fallback", "Modo offline");
+        if (manualRefresh) showToast("Falha ao acessar a planilha. Catálogo offline carregado.", "⚠️");
       } finally {
         state.isLoadingCatalog = false;
-        if (refreshIcon) refreshIcon.classList.remove("animate-spin");
-
-        // Limpa do carrinho itens que foram marcados como indisponíveis na planilha
-        sanitizeCartWithCurrentCatalog();
-        updateSyncBadge();
-        renderProducts();
-        renderFooter();
-        renderModalCart();
+        if (icon) icon.classList.remove("animate-spin");
+        sanitizeCartWithCatalog(); renderCategoryTabs(); renderProducts(); renderFooter(); renderModalCart();
       }
     }
 
-    function sanitizeCartWithCurrentCatalog() {
-      let changed = false;
-      Object.keys(state.cart).forEach((prodId) => {
-        const product = state.products.find((p) => p.id === prodId && p.disponivel);
-        if (!product) {
-          delete state.cart[prodId];
-          changed = true;
-        }
-      });
-      if (changed) saveCartToStorage();
+    function formatBRL(value) { return Number(value || 0).toLocaleString("pt-BR", {style:"currency",currency:"BRL"}); }
+    function showToast(message, icon="✅") {
+      const el = document.getElementById("toast"), msg = document.getElementById("toast-message"), ico = document.getElementById("toast-icon");
+      if (!el || !msg || !ico) return;
+      msg.textContent = message; ico.textContent = icon;
+      el.classList.remove("opacity-0", "-translate-y-3"); el.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.classList.add("opacity-0", "-translate-y-3"); el.classList.remove("opacity-100", "translate-y-0"); }, 2600);
     }
-
-    /**
-     * ============================================================================
-     * 5. UTILITÁRIOS (MOEDA, CLIPBOARD E TOAST)
-     * ============================================================================
-     */
-    function formatBRL(value) {
-// ... existing code ... -->
-    /**
-     * ============================================================================
-     * 6. PERSISTÊNCIA (LOCALSTORAGE) E TEMA CLARO/ESCURO
-     * ============================================================================
-     */
+    async function copyTextToClipboard(text, successMessage="Texto copiado!") {
+      try { await navigator.clipboard.writeText(text); showToast(successMessage); }
+      catch { const area=document.createElement("textarea"); area.value=text; document.body.appendChild(area); area.select(); document.execCommand("copy"); area.remove(); showToast(successMessage); }
+    }
     function loadFromStorage() {
       try {
-        // Carrega carrinho
-        const savedCart = localStorage.getItem(STORAGE_KEYS.CART);
-        if (savedCart) {
-          const parsedCart = JSON.parse(savedCart);
-          Object.keys(parsedCart).forEach((prodId) => {
-            if (parsedCart[prodId] > 0) {
-              state.cart[String(prodId)] = parsedCart[prodId];
-            }
-          });
-        }
-
-        // Carrega dados do cliente
-        const savedCustomer = localStorage.getItem(STORAGE_KEYS.CUSTOMER);
-        if (savedCustomer) {
-          state.customer = { ...state.customer, ...JSON.parse(savedCustomer) };
-        }
-      } catch (error) {
-        console.warn("Erro ao ler localStorage:", error);
-      }
+        const cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART) || "{}");
+        Object.entries(cart).forEach(([id, qty]) => { const n=Number(qty); if (Number.isFinite(n) && n>0) state.cart[String(id)]=Math.floor(n); });
+        const customer = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOMER) || "{}");
+        state.customer = {...state.customer, ...customer};
+      } catch (e) { console.warn("Não foi possível recuperar dados locais:", e); }
     }
-
-    function saveCartToStorage() {
-// ... existing code ... -->
-    /**
-     * ============================================================================
-     * 7. CÁLCULOS DO CARRINHO
-     * ============================================================================
-     */
+    function saveCartToStorage() { try { localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(state.cart)); } catch(e) { console.warn(e); } }
+    function saveCustomerToStorage() { try { localStorage.setItem(STORAGE_KEYS.CUSTOMER, JSON.stringify(state.customer)); } catch(e) { console.warn(e); } }
+    function initTheme() {
+      let theme="light"; try { theme=localStorage.getItem(STORAGE_KEYS.THEME) || "light"; } catch {}
+      document.documentElement.classList.toggle("dark", theme === "dark");
+    }
+    function toggleTheme() {
+      const dark=!document.documentElement.classList.contains("dark");
+      document.documentElement.classList.toggle("dark", dark);
+      try { localStorage.setItem(STORAGE_KEYS.THEME, dark ? "dark" : "light"); } catch {}
+    }
     function getCartSummary() {
-      let totalItems = 0;
-      let totalPrice = 0;
-      const itemsList = [];
-
-      Object.entries(state.cart).forEach(([id, qty]) => {
-        if (qty <= 0) return;
-        const product = catalogoProdutos.find((p) => String(p.id) === String(id));
-        if (product) {
-          const subtotal = product.preco * qty;
-          totalItems += qty;
-          totalPrice += subtotal;
-          itemsList.push({
-            ...product,
-            qty,
-            subtotal
-          });
-        }
+      let totalItems=0,totalPrice=0; const itemsList=[];
+      Object.entries(state.cart).forEach(([id,qty]) => {
+        const p=state.products.find(x=>String(x.id)===String(id));
+        if (!p || !p.disponivel || qty<=0) return;
+        const subtotal=p.preco*qty; totalItems+=qty; totalPrice+=subtotal; itemsList.push({...p,qty,subtotal});
       });
-
-      const missingForMin = Math.max(0, CONFIG_LOJA.pedidoMinimo - totalPrice);
-      const reachedMin = totalPrice >= CONFIG_LOJA.pedidoMinimo;
-      const progressPercent = Math.min(100, Math.round((totalPrice / CONFIG_LOJA.pedidoMinimo) * 100));
-
-      return {
-        itemsList,
-        totalItems,
-        totalPrice,
-        missingForMin,
-        reachedMin,
-        progressPercent
-      };
+      const missingForMin=Math.max(0,CONFIG_LOJA.pedidoMinimo-totalPrice);
+      return {itemsList,totalItems,totalPrice,missingForMin,reachedMin:totalPrice>=CONFIG_LOJA.pedidoMinimo,progressPercent:Math.min(100,Math.round(totalPrice/CONFIG_LOJA.pedidoMinimo*100))};
     }
-
-    function updateItemQuantity(productId, delta) {
-      const key = String(productId);
-      const currentQty = state.cart[key] || 0;
-      const nextQty = Math.max(0, currentQty + delta);
-
-      if (nextQty === 0) {
-        delete state.cart[key];
-      } else {
-        state.cart[key] = nextQty;
-      }
-
-      saveCartToStorage();
-      renderProducts();
-      renderFooter();
-      renderModalCart();
+    function sanitizeCartWithCatalog() {
+      let changed=false; Object.keys(state.cart).forEach(id=>{ if(!state.products.some(p=>String(p.id)===String(id)&&p.disponivel)){delete state.cart[id];changed=true;} });
+      if(changed) saveCartToStorage();
     }
-
-    /**
-     * ============================================================================
-     * 7. RENDERIZAÇÃO DA INTERFACE (CATEGORIAS, PRODUTOS, RODAPÉ E MODAL)
-     * ============================================================================
-     */
-    function getProductPlaceholderSvg(categoria) {
-      return `
-        <svg class="w-7 h-7 text-brand-600 dark:text-brand-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
-          <path stroke-linecap="round" stroke-linejoin="round" d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
-        </svg>
-      `;
+    function updateItemQuantity(productId,delta) {
+      const id=String(productId), next=Math.max(0,(state.cart[id]||0)+delta);
+      if(next===0) delete state.cart[id]; else state.cart[id]=next;
+      saveCartToStorage(); renderProducts(); renderFooter(); renderModalCart();
     }
-
+    function getProductPlaceholderSvg() { return '<span class="text-3xl" aria-hidden="true">🥬</span>'; }
+    function getEmoji(product) {
+      const n=product.nome.toLowerCase();
+      const pairs=[["batata","🥔"],["cebola","🧅"],["tomate","🍅"],["alho","🧄"],["cenoura","🥕"],["alface","🥬"],["couve","🥬"],["cheiro","🌿"],["banana","🍌"],["maçã","🍎"],["maca","🍎"],["mamão","🍈"],["mamao","🍈"],["laranja","🍊"],["limão","🍋"],["limao","🍋"],["abacate","🥑"],["uva","🍇"],["morango","🍓"],["abacaxi","🍍"],["melancia","🍉"]];
+      return (pairs.find(([k])=>n.includes(k))||[])[1] || (product.categoria==="Frutas"?"🍎":product.categoria==="Verduras"?"🥬":"🥕");
+    }
     function renderCategoryTabs() {
-      const container = document.getElementById("category-tabs");
-      container.innerHTML = CATEGORIAS.map((cat) => {
-        const isActive = state.selectedCategory === cat;
-        const activeClasses = isActive
-          ? "bg-brand-600 text-white shadow-sm shadow-brand-600/20"
-          : "bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300";
-
-        return `
-          <button
-            type="button"
-            data-category="${cat}"
-            class="category-tab px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition active:scale-95 ${activeClasses}"
-          >
-            ${cat}
-          </button>
-        `;
-      }).join("");
-
-      // Eventos de clique nas abas
-      container.querySelectorAll(".category-tab").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.selectedCategory = btn.dataset.category;
-          renderCategoryTabs();
-          renderProducts();
-        });
-      });
+      const container=document.getElementById("category-tabs"); if(!container)return;
+      const cats=[...CATEGORIAS];
+      [...new Set(state.products.map(p=>p.categoria))].forEach(c=>{if(c&&!cats.includes(c))cats.push(c);});
+      container.innerHTML=cats.map(cat=>`<button type="button" data-category="${escapeHtml(cat)}" class="category-tab px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${state.selectedCategory===cat?"bg-brand-600 text-white":"bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300"}">${escapeHtml(cat)}</button>`).join("");
+      container.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{state.selectedCategory=btn.dataset.category;renderCategoryTabs();renderProducts();}));
     }
-
+    function escapeHtml(value) { return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
     function renderProducts() {
-      const listContainer = document.getElementById("product-list");
-      const emptyState = document.getElementById("empty-state");
-      const countLabel = document.getElementById("items-count-label");
-      const heading = document.getElementById("catalog-heading");
-
-      const query = state.searchQuery.trim().toLowerCase();
-
-      const filtered = catalogoProdutos.filter((item) => {
-        if (!item.disponivel) return false;
-        const matchesCategory = state.selectedCategory === "Todos" || item.categoria.toLowerCase() === state.selectedCategory.toLowerCase();
-        const matchesSearch = item.nome.toLowerCase().includes(query) || item.unidade.toLowerCase().includes(query);
-        return matchesCategory && matchesSearch;
-      });
-
-      heading.textContent = state.selectedCategory === "Todos" ? "Catálogo da Semana" : state.selectedCategory;
-      countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "itens"}`;
-
-      if (filtered.length === 0) {
-        listContainer.innerHTML = "";
-        emptyState.classList.remove("hidden");
-        return;
-      }
-
-      emptyState.classList.add("hidden");
-
-      listContainer.innerHTML = filtered.map((product) => {
-        const qty = state.cart[String(product.id)] || 0;
-        const isSelected = qty > 0;
-
-        const borderClass = isSelected
-          ? "border-brand-500/80 dark:border-brand-500/70 bg-brand-50/20 dark:bg-brand-950/20"
-          : "border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900";
-
-        const mediaHtml = product.imagem
-          ? `
-            <img
-              src="${product.imagem}"
-              alt="${product.nome}"
-              loading="lazy"
-              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-              class="w-full h-full object-cover rounded-2xl"
-            />
-            <div style="display:none" class="w-full h-full items-center justify-center">
-              ${getProductPlaceholderSvg(product.categoria)}
-            </div>
-          `
-          : getProductPlaceholderSvg(product.categoria);
-
-        return `
-          <article class="p-3 rounded-2xl border ${borderClass} flex items-center justify-between gap-3 transition-all">
-            <!-- Visual + Informações -->
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-14 h-14 rounded-2xl bg-brand-50 dark:bg-brand-950/60 border border-brand-100 dark:border-brand-900/50 flex items-center justify-center flex-shrink-0 overflow-hidden select-none" aria-hidden="true">
-                ${mediaHtml}
-              </div>
-              <div class="min-w-0">
-                <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                  ${product.categoria}
-                </span>
-                <h3 class="text-sm font-bold text-slate-900 dark:text-white truncate">
-                  ${product.nome}
-                </h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400">
-                  ${product.unidade}
-                </p>
-                <p class="text-sm font-extrabold text-brand-700 dark:text-brand-400 mt-0.5">
-                  ${formatBRL(product.preco)}
-                </p>
-              </div>
-            </div>
-
-            <!-- Controles de Quantidade (- / Qtd / +) -->
-            <div class="flex-shrink-0">
-              ${
-                qty === 0
-                  ? `
-                    <button
-                      type="button"
-                      onclick="updateItemQuantity('${product.id}', 1)"
-                      aria-label="Adicionar ${product.nome}"
-                      class="px-3.5 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/80 dark:hover:bg-brand-900 border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300 font-bold text-xs flex items-center gap-1 transition active:scale-95"
-                    >
-                      <span class="text-base leading-none">+</span>
-                      <span>Adicionar</span>
-                    </button>
-                  `
-                  : `
-                    <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1 border border-slate-200 dark:border-slate-700">
-                      <button
-                        type="button"
-                        onclick="updateItemQuantity('${product.id}', -1)"
-                        aria-label="Diminuir quantidade de ${product.nome}"
-                        class="w-8 h-8 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-extrabold text-base flex items-center justify-center shadow-2xs hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950 dark:hover:text-rose-400 transition active:scale-90"
-                      >
-                        −
-                      </button>
-                      <span class="w-8 text-center text-sm font-extrabold text-slate-900 dark:text-white select-none">
-                        ${qty}
-                      </span>
-                      <button
-                        type="button"
-                        onclick="updateItemQuantity('${product.id}', 1)"
-                        aria-label="Aumentar quantidade de ${product.nome}"
-                        class="w-8 h-8 rounded-lg bg-brand-600 text-white font-extrabold text-base flex items-center justify-center shadow-2xs hover:bg-brand-700 transition active:scale-90"
-                      >
-                        +
-                      </button>
-                    </div>
-                  `
-              }
-            </div>
-          </article>
-        `;
+      const list=document.getElementById("product-list"), empty=document.getElementById("empty-state"); if(!list||!empty)return;
+      const q=state.searchQuery.toLocaleLowerCase("pt-BR");
+      const products=state.products.filter(p=>p.disponivel&&(state.selectedCategory==="Todos"||p.categoria===state.selectedCategory)&&(`${p.nome} ${p.unidade} ${p.categoria}`).toLocaleLowerCase("pt-BR").includes(q));
+      document.getElementById("catalog-heading").textContent=state.selectedCategory==="Todos"?"Catálogo da Semana":state.selectedCategory;
+      document.getElementById("items-count-label").textContent=`${products.length} ${products.length===1?"item":"itens"}`;
+      if(!products.length){list.innerHTML="";empty.classList.remove("hidden");return;} empty.classList.add("hidden");
+      list.innerHTML=products.map(p=>{
+        const qty=state.cart[String(p.id)]||0;
+        const media=p.imagem?`<img src="${escapeHtml(p.imagem)}" alt="${escapeHtml(p.nome)}" loading="lazy" class="w-full h-full object-cover" onerror="this.replaceWith(document.createTextNode('${getEmoji(p)}'))">`:`<span class="text-3xl">${getEmoji(p)}</span>`;
+        return `<article class="p-3 rounded-2xl border ${qty?"border-brand-500/80 bg-brand-50/20 dark:bg-brand-950/20":"border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900"} flex items-center justify-between gap-3"><div class="flex items-center gap-3 min-w-0"><div class="w-14 h-14 rounded-2xl bg-brand-50 dark:bg-brand-950/60 border border-brand-100 dark:border-brand-900/50 flex items-center justify-center flex-shrink-0 overflow-hidden">${media}</div><div class="min-w-0"><span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${escapeHtml(p.categoria)}</span><h3 class="text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(p.nome)}</h3><p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(p.unidade)}</p><p class="text-sm font-extrabold text-brand-700 dark:text-brand-400 mt-0.5">${formatBRL(p.preco)}</p></div></div><div class="flex-shrink-0">${qty===0?`<button type="button" data-id="${escapeHtml(p.id)}" data-delta="1" class="px-3 py-2 rounded-xl bg-brand-50 dark:bg-brand-950/80 border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300 font-bold text-xs">+ Adicionar</button>`:`<div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1"><button type="button" data-id="${escapeHtml(p.id)}" data-delta="-1" class="w-8 h-8 font-bold">−</button><span class="w-7 text-center text-sm font-bold">${qty}</span><button type="button" data-id="${escapeHtml(p.id)}" data-delta="1" class="w-8 h-8 rounded-lg bg-brand-600 text-white font-bold">+</button></div>`}</div></article>`;
       }).join("");
+      list.querySelectorAll("button[data-id]").forEach(b=>b.addEventListener("click",()=>updateItemQuantity(b.dataset.id,Number(b.dataset.delta))));
     }
-
     function renderFooter() {
-// ... existing code ... -->
-      // Aviso de pedido mínimo
-      if (!summary.reachedMin) {
-        minWarningEl.classList.remove("hidden");
-        minWarningTextEl.textContent = `O pedido mínimo é ${formatBRL(CONFIG_LOJA.minOrderValue)}. Adicione mais ${formatBRL(summary.missingForMin)} para liberar o envio.`;
-        sendWhatsappBtn.disabled = true;
-      } else {
-        minWarningEl.classList.add("hidden");
-        sendWhatsappBtn.disabled = false;
-      }
-
-      if (summary.itemsList.length === 0) {
-// ... existing code ... -->
-      container.innerHTML = summary.itemsList.map((item) => {
-        const visual = getVisualFallback(item);
-        return `
-          <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="text-2xl flex-shrink-0">${visual.emoji}</span>
-              <div class="min-w-0">
-                <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${item.nome}</p>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                  ${item.qty}x ${formatBRL(item.preco)} • <strong class="text-slate-700 dark:text-slate-200">${formatBRL(item.subtotal)}</strong>
-                </p>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-1.5 flex-shrink-0">
-              <button
-                type="button"
-                onclick="updateItemQuantity('${item.id}', -1)"
-                aria-label="Remover uma unidade de ${item.nome}"
-                class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-bold text-sm flex items-center justify-center active:scale-90"
-              >
-                −
-              </button>
-              <span class="w-5 text-center text-xs font-extrabold">${item.qty}</span>
-              <button
-                type="button"
-                onclick="updateItemQuantity('${item.id}', 1)"
-                aria-label="Adicionar uma unidade de ${item.nome}"
-                class="w-7 h-7 rounded-lg bg-brand-600 text-white font-bold text-sm flex items-center justify-center active:scale-90"
-              >
-                +
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
+      const s=getCartSummary();
+      document.getElementById("footer-badge-qty").textContent=`${s.totalItems} ${s.totalItems===1?"item":"itens"}`;
+      document.getElementById("footer-total-price").textContent=formatBRL(s.totalPrice);
+      document.getElementById("min-order-percent").textContent=`${s.progressPercent}%`;
+      document.getElementById("min-order-progress").style.width=`${s.progressPercent}%`;
+      document.getElementById("min-order-status").textContent=s.reachedMin?"Pedido mínimo atingido!":"Faltam "+formatBRL(s.missingForMin)+" para o pedido mínimo";
+      const btn=document.getElementById("open-cart-btn"); btn.className="px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-2 transition active:scale-95 "+(s.totalItems?"bg-brand-600 text-white":"bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400");
     }
-
-    /**
-     * ============================================================================
-     * 9. GERAÇÃO DA MENSAGEM FORMATADA E INTEGRAÇÃO WHATSAPP
-     * ============================================================================
-     */
-    function toggleAddressFieldState() {
-      const sameAddressCheckbox = document.getElementById("same-address-checkbox");
-      const addressInput = document.getElementById("customer-address");
-      const errorAddress = document.getElementById("error-address");
-      container.innerHTML = summary.itemsList.map((item) => `
-        <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-brand-50 dark:bg-brand-950/60 flex items-center justify-center flex-shrink-0">
-              ${getProductPlaceholderSvg(item.categoria)}
-            </div>
-            <div class="min-w-0">
-              <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${item.nome}</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                ${item.qty}x ${formatBRL(item.preco)} • <strong class="text-slate-700 dark:text-slate-200">${formatBRL(item.subtotal)}</strong>
-              </p>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-1.5 flex-shrink-0">
-            <button
-              type="button"
-              onclick="updateItemQuantity('${item.id}', -1)"
-              aria-label="Remover uma unidade de ${item.nome}"
-              class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-bold text-sm flex items-center justify-center active:scale-90"
-            >
-              −
-            </button>
-            <span class="w-5 text-center text-xs font-extrabold">${item.qty}</span>
-            <button
-              type="button"
-              onclick="updateItemQuantity('${item.id}', 1)"
-              aria-label="Adicionar uma unidade de ${item.nome}"
-              class="w-7 h-7 rounded-lg bg-brand-600 text-white font-bold text-sm flex items-center justify-center active:scale-90"
-            >
-              +
-            </button>
-          </div>
-        </div>
-      `).join("");
+    function renderModalCart() {
+      const s=getCartSummary(), container=document.getElementById("cart-items-container");
+      document.getElementById("modal-total-price").textContent=formatBRL(s.totalPrice);
+      const warning=document.getElementById("modal-min-warning"), warningText=document.getElementById("modal-min-warning-text"), send=document.getElementById("send-whatsapp-btn");
+      warning.classList.toggle("hidden",s.reachedMin||s.totalItems===0);
+      warningText.textContent=`O pedido mínimo é ${formatBRL(CONFIG_LOJA.pedidoMinimo)}. Adicione mais ${formatBRL(s.missingForMin)} para liberar o envio.`;
+      send.disabled=!s.reachedMin||s.totalItems===0;
+      if(!s.itemsList.length){container.innerHTML='<p class="text-sm text-slate-500 text-center py-5">Seu carrinho está vazio.</p>';return;}
+      container.innerHTML=s.itemsList.map(item=>`<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70"><div class="flex items-center gap-2 min-w-0"><span class="text-2xl">${getEmoji(item)}</span><div class="min-w-0"><p class="text-xs font-bold truncate">${escapeHtml(item.nome)}</p><p class="text-[11px] text-slate-500">${item.qty}x ${formatBRL(item.preco)} • <strong>${formatBRL(item.subtotal)}</strong></p></div></div><div class="flex items-center gap-1"><button type="button" data-id="${escapeHtml(item.id)}" data-delta="-1" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700">−</button><span class="w-5 text-center text-xs font-bold">${item.qty}</span><button type="button" data-id="${escapeHtml(item.id)}" data-delta="1" class="w-7 h-7 rounded-lg bg-brand-600 text-white">+</button></div></div>`).join("");
+      container.querySelectorAll("button[data-id]").forEach(b=>b.addEventListener("click",()=>updateItemQuantity(b.dataset.id,Number(b.dataset.delta))));
     }
-
-    /**
-     * ============================================================================
-     * 8. GERAÇÃO DA MENSAGEM FORMATADA E INTEGRAÇÃO WHATSAPP
-     * ============================================================================
-     */
     function validateCheckoutForm() {
-      const nameInput = document.getElementById("customer-name");
-      const addressInput = document.getElementById("customer-address");
-      const sameAddressCheckbox = document.getElementById("same-address-checkbox");
-      const errorName = document.getElementById("error-name");
-      const errorAddress = document.getElementById("error-address");
-
-      let isValid = true;
-
-      if (!nameInput.value.trim()) {
-        errorName.classList.remove("hidden");
-        nameInput.classList.add("border-rose-500");
-        isValid = false;
-      } else {
-        errorName.classList.add("hidden");
-        nameInput.classList.remove("border-rose-500");
-      }
-
-      if (!sameAddressCheckbox.checked && !addressInput.value.trim()) {
-        errorAddress.classList.remove("hidden");
-        addressInput.classList.add("border-rose-500");
-        isValid = false;
-      } else {
-        errorAddress.classList.add("hidden");
-        addressInput.classList.remove("border-rose-500");
-      }
-
-      return isValid;
+      const name=document.getElementById("customer-name"), address=document.getElementById("customer-address"), same=document.getElementById("same-address-checkbox");
+      const validName=!!name.value.trim(), validAddress=same.checked||!!address.value.trim();
+      document.getElementById("error-name").classList.toggle("hidden",validName); name.classList.toggle("border-rose-500",!validName);
+      document.getElementById("error-address").classList.toggle("hidden",validAddress); address.classList.toggle("border-rose-500",!validAddress);
+      return validName&&validAddress;
     }
-
     function buildWhatsAppOrderText() {
-      const summary = getCartSummary();
-      const name = document.getElementById("customer-name").value.trim() || "Cliente";
-      const sameAddress = document.getElementById("same-address-checkbox").checked;
-      const rawAddress = document.getElementById("customer-address").value.trim();
-      const address = sameAddress
-        ? (rawAddress ? `${rawAddress} (Mesmo endereço do último pedido)` : "Mesmo endereço do último pedido")
-        : (rawAddress || "A combinar");
-      const notes = document.getElementById("customer-notes").value.trim();
-
-      const lines = [
-        `🥬 *NOVO PEDIDO - ${CONFIG_LOJA.nomeLoja.toUpperCase()}*`,
-        `📅 *Entrega prevista:* ${CONFIG_LOJA.diaEntrega}`,
-        ``,
-        `👤 *Cliente:* ${name}`,
-        `📍 *Endereço:* ${address}`
-      ];
-
-      if (notes) {
-        lines.push(`📝 *Obs:* ${notes}`);
-      }
-
-      lines.push(``, `🛒 *ITENS DO PEDIDO:*`);
-
-      summary.itemsList.forEach((item, index) => {
-        lines.push(
-          `${index + 1}. *${item.qty}x ${item.nome}* (${item.unidade}) — ${formatBRL(item.subtotal)}`
-        );
-      });
-
-      lines.push(
-        ``,
-        `💰 *TOTAL DO PEDIDO: ${formatBRL(summary.totalPrice)}*`,
-        `────────────────────`,
-        `💠 *Pagamento Antecipado via Pix:*`,
-        `Chave (${CONFIG_LOJA.tipoChavePix}): \`${CONFIG_LOJA.chavePix}\``,
-        `_(Vou enviar o comprovante por aqui para confirmar a reserva!)_`
-      );
-
+      const s=getCartSummary(), name=document.getElementById("customer-name").value.trim();
+      const same=document.getElementById("same-address-checkbox").checked;
+      const address=document.getElementById("customer-address").value.trim();
+      const notes=document.getElementById("customer-notes").value.trim();
+      const lines=[`🥬 *NOVO PEDIDO - ${CONFIG_LOJA.nomeLoja.toUpperCase()}*`,`📅 *Entrega prevista:* ${CONFIG_LOJA.diaEntrega}`,"",`👤 *Cliente:* ${name}`,`📍 *Endereço:* ${same?(address?address+" (mesmo endereço do último pedido)":"Mesmo endereço do último pedido"):address}`];
+      if(notes)lines.push(`📝 *Obs:* ${notes}`);
+      lines.push("", "🛒 *ITENS DO PEDIDO:*");
+      s.itemsList.forEach((item,i)=>lines.push(`${i+1}. *${item.qty}x ${item.nome}* (${item.unidade}) — ${formatBRL(item.subtotal)}`));
+      lines.push("",`💰 *TOTAL DO PEDIDO: ${formatBRL(s.totalPrice)}*`,"────────────────────","💠 *Pagamento antecipado via Pix:*",`Chave (${CONFIG_LOJA.tipoChavePix}): ${CONFIG_LOJA.chavePix}`,"_Envie o comprovante por aqui para confirmar a reserva!_");
       return lines.join("\n");
     }
-
     function handleSendWhatsApp() {
-      const summary = getCartSummary();
-      if (!summary.reachedMin) {
-        showToast(`Pedido mínimo de ${formatBRL(CONFIG_LOJA.pedidoMinimo)} não atingido.`, "⚠️");
-        return;
-      }
-
-      if (!validateCheckoutForm()) {
-        showToast("Preencha seu nome e endereço para continuar.", "⚠️");
-        return;
-      }
-
-      // Salva os dados do cliente para próximas compras
-      state.customer.name = document.getElementById("customer-name").value.trim();
-      state.customer.address = document.getElementById("customer-address").value.trim();
-      state.customer.sameAddress = document.getElementById("same-address-checkbox").checked;
-      state.customer.notes = document.getElementById("customer-notes").value.trim();
+      const s=getCartSummary(); if(!s.reachedMin){showToast("Pedido mínimo não atingido.","⚠️");return;}
+      if(!validateCheckoutForm()){showToast("Preencha seu nome e endereço.","⚠️");return;}
+      state.customer={name:document.getElementById("customer-name").value.trim(),address:document.getElementById("customer-address").value.trim(),sameAddress:document.getElementById("same-address-checkbox").checked,notes:document.getElementById("customer-notes").value.trim()};
       saveCustomerToStorage();
-
-      const message = buildWhatsAppOrderText();
-      const encodedText = encodeURIComponent(message);
-      const whatsappUrl = `https://wa.me/${CONFIG_LOJA.whatsappNumero}?text=${encodedText}`;
-
-      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+      window.open(`https://wa.me/${CONFIG_LOJA.whatsappNumero}?text=${encodeURIComponent(buildWhatsAppOrderText())}`,"_blank","noopener,noreferrer");
     }
+    function openModal() { renderModalCart(); document.getElementById("checkout-modal").classList.remove("hidden"); document.getElementById("checkout-modal").classList.add("flex"); document.body.classList.add("overflow-hidden"); }
+    function closeModal() { const modal=document.getElementById("checkout-modal"); modal.classList.add("hidden"); modal.classList.remove("flex"); document.body.classList.remove("overflow-hidden"); }
 
-    /**
-     * ============================================================================
-     * 10. CONTROLE DO MODAL E INICIALIZAÇÃO
-     * ============================================================================
-     */
-    function openModal() {
-// ... existing code ... -->
     function initApp() {
-      // 1. Aplica configurações da loja na UI
-      document.getElementById("store-name").textContent = CONFIG_LOJA.nomeLoja;
-      document.getElementById("operational-notice").textContent = CONFIG_LOJA.cutoffInfo;
-      document.getElementById("pix-type-label").textContent = CONFIG_LOJA.tipoChavePix;
-      document.getElementById("pix-key-display").textContent = CONFIG_LOJA.pixKey;
-
-      // 2. Inicializa tema e dados salvos
-      initTheme();
-      loadFromStorage();
-
-      // 3. Preenche inputs do formulário com dados salvos
-      document.getElementById("customer-name").value = state.customer.name || "";
-      document.getElementById("customer-address").value = state.customer.address || "";
-      document.getElementById("customer-notes").value = state.customer.notes || "";
-      const sameAddressCheckbox = document.getElementById("same-address-checkbox");
-      sameAddressCheckbox.checked = Boolean(state.customer.sameAddress);
-      if (sameAddressCheckbox.checked && !state.customer.address) {
-        document.getElementById("customer-address").disabled = true;
-      }
-
-      // 4. Renderiza componentes iniciais e busca planilha Google Sheets
-      renderCategoryTabs();
-      renderProducts();
-      renderFooter();
+      document.getElementById("store-name").textContent=CONFIG_LOJA.nomeLoja;
+      document.getElementById("operational-notice").textContent=`Pedidos até ${CONFIG_LOJA.diaCorte} • Entrega ${CONFIG_LOJA.diaEntrega}`;
+      document.getElementById("pix-type-label").textContent=CONFIG_LOJA.tipoChavePix;
+      document.getElementById("pix-key-display").textContent=CONFIG_LOJA.chavePix;
+      initTheme(); loadFromStorage();
+      document.getElementById("customer-name").value=state.customer.name||"";
+      document.getElementById("customer-address").value=state.customer.address||"";
+      document.getElementById("customer-notes").value=state.customer.notes||"";
+      document.getElementById("same-address-checkbox").checked=!!state.customer.sameAddress;
+      renderCategoryTabs(); renderProducts(); renderFooter(); renderModalCart();
+      document.getElementById("theme-toggle-btn").addEventListener("click",toggleTheme);
+      document.getElementById("sync-sheets-btn").addEventListener("click",()=>fetchCatalogFromGoogleSheets(true));
+      document.getElementById("product-search")?.addEventListener("input",e=>{state.searchQuery=e.target.value;renderProducts();});
+      document.getElementById("reset-filters-btn").addEventListener("click",()=>{state.selectedCategory="Todos";state.searchQuery="";const input=document.getElementById("product-search");if(input)input.value="";renderCategoryTabs();renderProducts();});
+      document.getElementById("open-cart-btn").addEventListener("click",openModal);
+      document.getElementById("close-modal-btn").addEventListener("click",closeModal);
+      document.getElementById("modal-backdrop").addEventListener("click",closeModal);
+      document.getElementById("clear-cart-btn").addEventListener("click",()=>{state.cart={};saveCartToStorage();renderProducts();renderFooter();renderModalCart();});
+      document.getElementById("send-whatsapp-btn").addEventListener("click",handleSendWhatsApp);
+      document.getElementById("copy-order-text-btn").addEventListener("click",()=>copyTextToClipboard(buildWhatsAppOrderText(),"Resumo do pedido copiado!"));
+      document.getElementById("copy-pix-btn").addEventListener("click",()=>copyTextToClipboard(CONFIG_LOJA.chavePix,"Chave Pix copiada!"));
+      ["customer-name","customer-address","customer-notes"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{state.customer.name=document.getElementById("customer-name").value;state.customer.address=document.getElementById("customer-address").value;state.customer.notes=document.getElementById("customer-notes").value;saveCustomerToStorage();validateCheckoutForm();}));
+      document.getElementById("same-address-checkbox").addEventListener("change",e=>{state.customer.sameAddress=e.target.checked;saveCustomerToStorage();validateCheckoutForm();});
+      document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
       fetchCatalogFromGoogleSheets(false);
-
-      // 5. Event Listeners
-      document.getElementById("theme-toggle-btn").addEventListener("click", toggleTheme);
-      document.getElementById("sync-sheets-btn").addEventListener("click", () => {
-        fetchCatalogFromGoogleSheets(true);
-      });
-      // Salvar inputs em tempo real
-      ["customer-name", "customer-address", "customer-notes"].forEach((id) => {
-        document.getElementById(id).addEventListener("input", () => {
-          state.customer.name = document.getElementById("customer-name").value;
-          state.customer.address = document.getElementById("customer-address").value;
-          state.customer.notes = document.getElementById("customer-notes").value;
-          saveCustomerToStorage();
-          if (id !== "customer-notes") validateCheckoutForm();
-        });
-      });
-
-      sameAddressCheckbox.addEventListener("change", () => {
-        state.customer.sameAddress = sameAddressCheckbox.checked;
-        const addressInput = document.getElementById("customer-address");
-        if (sameAddressCheckbox.checked && !addressInput.value.trim()) {
-          addressInput.disabled = true;
-        } else {
-          addressInput.disabled = false;
-        }
-        saveCustomerToStorage();
-        validateCheckoutForm();
-      });
-
-      // Copiar chave Pix
-      document.getElementById("copy-pix-btn").addEventListener("click", () => {
-        copyTextToClipboard(CONFIG_LOJA.pixKey, "Chave Pix copiada!");
-      });
-
-      // Copiar texto do pedido manualmente
-// ... existing code ... -->
+    }
+    document.addEventListener("DOMContentLoaded",initApp);
+  </script>
+</body>
+</html>
