@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horta na Porta • Hortifrúti Fresco sob Demanda</title>
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Configuração do Tailwind para suportar Dark Mode via classe e paleta personalizada -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              300: '#86efac',
+              400: '#4ade80',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Fonte Inter (Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Esconde a barra de rolagem horizontal das abas mantendo a funcionalidade de deslizar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Animação suave para abertura do drawer e notificações */
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+        opacity: 0.6;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .animate-slide-up {
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-brand-500 selection:text-white">
+
+  <!-- Container Mobile-First centralizado (máximo 480px em desktop) -->
+  <div class="min-h-screen max-w-[480px] mx-auto bg-white dark:bg-slate-900 shadow-xl shadow-slate-200/70 dark:shadow-none border-x border-slate-200/70 dark:border-slate-800 flex flex-col relative pb-36">
+
+    <!-- ================= CABEÇALHO FIXO ================= -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 pt-3.5 pb-3 transition-colors">
+      <!-- Linha Superior: Logo + Botão Tema -->
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-brand-100 dark:bg-brand-900/50 border border-brand-200 dark:border-brand-800 flex items-center justify-center text-xl shadow-sm" aria-hidden="true">
+            🥬
+          </div>
+          <div>
+            <h1 id="store-name" class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+              Horta na Porta
+            </h1>
+            <p class="text-xs font-medium text-brand-700 dark:text-brand-400">
+              Colhido e entregue direto pra você
+            </p>
+          </div>
+        </div>
+
+        <!-- Botão Alternar Tema (Claro / Escuro) -->
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          aria-label="Alternar tema claro ou escuro"
+          class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95"
+        >
+          <!-- Ícone Sol (visível no dark mode) -->
+          <svg id="icon-sun" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <!-- Ícone Lua (visível no light mode) -->
+          <svg id="icon-moon" class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Banner de Aviso Operacional -->
+      <div class="bg-brand-50 dark:bg-brand-950/60 border border-brand-200/80 dark:border-brand-800/70 rounded-xl px-3 py-2 flex items-center gap-2 text-xs font-medium text-brand-900 dark:text-brand-200">
+        <span class="flex-shrink-0 w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
+        <span id="operational-notice">Pedidos até Quinta 18h • Entrega Sexta manhã</span>
+      </div>
+
+      <!-- Barra de Busca -->
+      <div class="mt-3 relative">
+        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+        </div>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Buscar banana, tomate, alface..."
+          aria-label="Buscar produtos"
+          class="w-full pl-10 pr-9 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 outline-none transition"
+        />
+        <button
+          id="clear-search-btn"
+          type="button"
+          aria-label="Limpar busca"
+          class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Abas Horizontais de Categoria -->
+      <nav aria-label="Categorias de produtos" class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="category-tabs">
+        <!-- Preenchido via JS -->
+      </nav>
+    </header>
+
+    <!-- ================= CATÁLOGO DE PRODUTOS ================= -->
+    <main class="flex-1 px-4 pt-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="catalog-heading" class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Catálogo da Semana
+        </h2>
+        <span id="items-count-label" class="text-xs font-medium text-slate-400 dark:text-slate-500">
+          14 itens frescos
+        </span>
+      </div>
+
+      <!-- Grid / Lista de Cards de Produtos -->
+      <div id="product-list" class="space-y-3">
+        <!-- Cards renderizados dinamicamente pelo JS -->
+      </div>
+
+      <!-- Estado Vazio (quando busca não encontra nada) -->
+      <div id="empty-state" class="hidden py-12 text-center">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-3xl">
+          🔍
+        </div>
+        <h3 class="text-base font-bold text-slate-800 dark:text-slate-200">Nenhum item encontrado</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-xs mx-auto">
+          Tente buscar por outro nome ou volte para a aba "Todos".
+        </p>
+        <button
+          type="button"
+          id="reset-filters-btn"
+          class="mt-4 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition"
+        >
+          Mostrar todos os itens
+        </button>
+      </div>
+    </main>
+
+    <!-- ================= BARRA INFERIOR FIXA (CARRINHO & PEDIDO MÍNIMO) ================= -->
+    <footer class="fixed bottom-0 left-0 right-0 z-30 pointer-events-none">
+      <div class="max-w-[480px] mx-auto px-3 pb-3 pointer-events-auto">
+        <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl shadow-slate-900/15 dark:shadow-black/50 p-3.5 transition-colors">
+          
+          <!-- Barra de Progresso do Pedido Mínimo -->
+          <div class="mb-2.5">
+            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+              <span id="min-order-status" class="text-slate-600 dark:text-slate-300">
+                Faltam R$ 35,00 para o pedido mínimo
+              </span>
+              <span id="min-order-percent" class="text-brand-600 dark:text-brand-400 font-bold">
+                0%
+              </span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div
+                id="min-order-progress"
+                class="h-full bg-brand-500 rounded-full transition-all duration-300 ease-out"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Resumo Numérico + Botão Ver Carrinho -->
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Total do pedido</span>
+                <span id="footer-badge-qty" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-brand-100 dark:bg-brand-900/60 text-brand-700 dark:text-brand-300">
+                  0 itens
+                </span>
+              </div>
+              <p id="footer-total-price" class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                R$ 0,00
+              </p>
+            </div>
+
+            <button
+              id="open-cart-btn"
+              type="button"
+              class="px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-2 transition active:scale-95 bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+            >
+              <span>Ver Carrinho</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path d="M5 12h14m-7-7 7 7-7 7"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ================= MODAL / DRAWER DE CHECKOUT E RESUMO ================= -->
+  <div
+    id="checkout-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    class="fixed inset-0 z-50 hidden flex-col justify-end bg-slate-950/60 backdrop-blur-xs"
+  >
+    <!-- Área clicável fora para fechar -->
+    <div id="modal-backdrop" class="flex-1 w-full"></div>
+
+    <!-- Conteúdo do Drawer -->
+    <div class="w-full max-w-[480px] mx-auto bg-white dark:bg-slate-900 rounded-t-3xl border-t border-slate-200 dark:border-slate-800 shadow-2xl max-h-[90vh] flex flex-col animate-slide-up">
+      
+      <!-- Cabeçalho do Drawer -->
+      <div class="px-5 pt-4 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between flex-shrink-0">
+        <div>
+          <h2 id="modal-title" class="text-lg font-extrabold text-slate-900 dark:text-white">
+            Seu Carrinho
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Revise os itens e preencha o endereço de entrega
+          </p>
+        </div>
+        <button
+          id="close-modal-btn"
+          type="button"
+          aria-label="Fechar carrinho"
+          class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Corpo Rolável do Drawer -->
+      <div class="p-5 overflow-y-auto space-y-6 flex-1">
+        
+        <!-- Aviso de Pedido Mínimo dentro do Modal (se não atingido) -->
+        <div id="modal-min-warning" class="hidden p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
+          <span class="text-base leading-none">⚠️</span>
+          <div>
+            <p class="font-bold">Pedido mínimo ainda não atingido</p>
+            <p id="modal-min-warning-text" class="mt-0.5">Adicione mais itens para liberar o envio pelo WhatsApp.</p>
+          </div>
+        </div>
+
+        <!-- Seção 1: Lista de Itens no Carrinho -->
+        <section>
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              Itens Selecionados
+            </h3>
+            <button
+              id="clear-cart-btn"
+              type="button"
+              class="text-xs font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400 transition"
+            >
+              Limpar tudo
+            </button>
+          </div>
+
+          <div id="cart-items-container" class="space-y-2.5">
+            <!-- Itens do carrinho renderizados via JS -->
+          </div>
+        </section>
+
+        <!-- Seção 2: Dados de Entrega -->
+        <section id="delivery-form-section" class="space-y-3.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            Dados para Entrega
+          </h3>
+
+          <div>
+            <label for="customer-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Seu Nome Completo <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="customer-name"
+              type="text"
+              placeholder="Ex: Mariana Silva"
+              autocomplete="name"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-brand-500 focus:bg-white dark:focus:bg-slate-800 text-slate-900 dark:text-white outline-none transition"
+            />
+            <p id="error-name" class="hidden text-xs text-rose-500 font-medium mt-1">Por favor, informe seu nome.</p>
+          </div>
+
+          <div>
+            <label for="customer-address" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Endereço Completo (Rua, Nº, Bairro e Referência) <span class="text-rose-500">*</span>
+            </label>
+            <textarea
+              id="customer-address"
+              rows="2"
+              placeholder="Ex: Rua das Acácias, 142 - Jardim Primavera (Portão verde)"
+              autocomplete="street-address"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-brand-500 focus:bg-white dark:focus:bg-slate-800 text-slate-900 dark:text-white outline-none transition resize-none"
+            ></textarea>
+            <p id="error-address" class="hidden text-xs text-rose-500 font-medium mt-1">Por favor, informe o endereço de entrega.</p>
+          </div>
+
+          <div>
+            <label for="customer-notes" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Observações (Opcional)
+            </label>
+            <input
+              id="customer-notes"
+              type="text"
+              placeholder="Ex: Banana mais verde, deixar na portaria..."
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-brand-500 focus:bg-white dark:focus:bg-slate-800 text-slate-900 dark:text-white outline-none transition"
+            />
+          </div>
+        </section>
+
+        <!-- Seção 3: Regra de Pagamento Antecipado via Pix -->
+        <section class="p-3.5 rounded-2xl bg-brand-50/80 dark:bg-brand-950/40 border border-brand-200/80 dark:border-brand-800/60 space-y-2.5">
+          <div class="flex items-start gap-2.5">
+            <span class="text-lg leading-none mt-0.5">💠</span>
+            <div>
+              <h4 class="text-xs font-bold text-brand-900 dark:text-brand-200">
+                Pagamento Antecipado via Pix
+              </h4>
+              <p class="text-xs text-brand-800/90 dark:text-brand-300/90 mt-0.5 leading-relaxed">
+                Compramos tudo fresquinho sob demanda! Após enviar o pedido no WhatsApp, realize o Pix para confirmar sua reserva.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-brand-200 dark:border-brand-800/70">
+            <div class="min-w-0">
+              <span class="block text-[10px] uppercase font-bold text-slate-400">Chave Pix (<span id="pix-type-label">Celular</span>)</span>
+              <span id="pix-key-display" class="block text-xs font-mono font-bold text-slate-800 dark:text-slate-200 truncate">
+                11999999999
+              </span>
+            </div>
+            <button
+              id="copy-pix-btn"
+              type="button"
+              class="flex-shrink-0 px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition active:scale-95"
+            >
+              Copiar Pix
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Rodapé do Drawer: Resumo Financeiro e Ações -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/95 space-y-2.5 flex-shrink-0">
+        <div class="flex items-center justify-between text-sm">
+          <span class="font-medium text-slate-600 dark:text-slate-400">Entrega na região</span>
+          <span class="font-bold text-brand-600 dark:text-brand-400">Grátis</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-base font-bold text-slate-800 dark:text-slate-200">Total a Pagar</span>
+          <span id="modal-total-price" class="text-xl font-extrabold text-slate-900 dark:text-white">R$ 0,00</span>
+        </div>
+
+        <div class="pt-1 space-y-2">
+          <!-- Botão Principal: Abrir WhatsApp -->
+          <button
+            id="send-whatsapp-btn"
+            type="button"
+            class="w-full py-3.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500 text-white font-extrabold text-sm shadow-lg shadow-brand-600/20 disabled:shadow-none flex items-center justify-center gap-2 transition active:scale-[0.98]"
+          >
+            <!-- Ícone WhatsApp SVG -->
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+            </svg>
+            <span>Enviar Pedido no WhatsApp</span>
+          </button>
+
+          <!-- Botão Secundário: Copiar Texto do Pedido -->
+          <button
+            id="copy-order-text-btn"
+            type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.99]"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+            </svg>
+            <span>Copiar resumo do pedido (manual)</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= TOAST DE FEEDBACK (SUBSTITUI ALERT) ================= -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-3"
+  >
+    <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 border border-slate-700 dark:border-slate-200">
+      <span id="toast-icon">✅</span>
+      <span id="toast-message">Mensagem copiada!</span>
+    </div>
+  </div>
+
+  <!-- ================= LÓGICA DA APLICAÇÃO (JAVASCRIPT ES6+) ================= -->
+  <script>
+    /**
+     * ============================================================================
+     * 1. CONFIGURAÇÃO DA LOJA (EDITE AQUI EM SEGUNDOS)
+     * ============================================================================
+     */
+    const CONFIG_LOJA = {
+      nomeLoja: "Horta na Porta",
+      whatsappNumero: "5511999999999", // Apenas números com DDI (55) + DDD + Número
+      chavePix: "11999999999",
+      tipoChavePix: "Celular",
+      nomeRecebedorPix: "Horta na Porta Hortifruti",
+      pedidoMinimo: 35.00, // Valor mínimo em Reais para liberar o envio
+      diaCorte: "Quinta 18h",
+      diaEntrega: "Sexta manhã"
+    };
+
+    /**
+     * ============================================================================
+     * 2. CATÁLOGO SEMANAL EM JSON (CURVA A - FÁCIL DE ATUALIZAR TODA SEMANA)
+     * ============================================================================
+     * Dica: Mude `disponivel: false` caso algum item esteja em falta na semana.
+     */
+    const CATALOGO_PRODUTOS = [
+      // --- LEGUMES ---
+      {
+        id: "batata-inglesa",
+        nome: "Batata Inglesa Lavada",
+        categoria: "Legumes",
+        unidade: "Pacote ~1kg",
+        preco: 6.50,
+        emoji: "🥔",
+        corFundo: "bg-amber-100/70 dark:bg-amber-900/30",
+        disponivel: true
+      },
+      {
+        id: "cebola-nacional",
+        nome: "Cebola Nacional",
+        categoria: "Legumes",
+        unidade: "Pacote ~1kg",
+        preco: 5.90,
+        emoji: "🧅",
+        corFundo: "bg-orange-100/70 dark:bg-orange-900/30",
+        disponivel: true
+      },
+      {
+        id: "tomate-italiano",
+        nome: "Tomate Italiano Maduro",
+        categoria: "Legumes",
+        unidade: "Bandeja ~500g",
+        preco: 5.50,
+        emoji: "🍅",
+        corFundo: "bg-rose-100/70 dark:bg-rose-900/30",
+        disponivel: true
+      },
+      {
+        id: "alho-roxo",
+        nome: "Alho Roxo Selecionado",
+        categoria: "Legumes",
+        unidade: "Pacote ~200g",
+        preco: 6.80,
+        emoji: "🧄",
+        corFundo: "bg-purple-100/70 dark:bg-purple-900/30",
+        disponivel: true
+      },
+      {
+        id: "cenoura-fresca",
+        nome: "Cenoura Fresca",
+        categoria: "Legumes",
+        unidade: "Pacote ~500g",
+        preco: 3.90,
+        emoji: "🥕",
+        corFundo: "bg-orange-100/80 dark:bg-orange-900/30",
+        disponivel: true
+      },
+
+      // --- VERDURAS ---
+      {
+        id: "alface-crespa",
+        nome: "Alface Crespa Hidropônica",
+        categoria: "Verduras",
+        unidade: "Unidade (Pé)",
+        preco: 3.50,
+        emoji: "🥬",
+        corFundo: "bg-emerald-100/70 dark:bg-emerald-900/30",
+        disponivel: true
+      },
+      {
+        id: "cheiro-verde",
+        nome: "Cheiro-Verde (Salsa e Cebolinha)",
+        categoria: "Verduras",
+        unidade: "Maço grande",
+        preco: 3.00,
+        emoji: "🌿",
+        corFundo: "bg-green-100/70 dark:bg-green-900/30",
+        disponivel: true
+      },
+      {
+        id: "couve-manteiga",
+        nome: "Couve Manteiga",
+        categoria: "Verduras",
+        unidade: "Maço",
+        preco: 3.50,
+        emoji: "🥗",
+        corFundo: "bg-teal-100/70 dark:bg-teal-900/30",
+        disponivel: true
+      },
+
+      // --- FRUTAS ---
+      {
+        id: "banana-prata",
+        nome: "Banana Prata",
+        categoria: "Frutas",
+        unidade: "Penca ~1kg",
+        preco: 7.50,
+        emoji: "🍌",
+        corFundo: "bg-yellow-100/80 dark:bg-yellow-900/30",
+        disponivel: true
+      },
+      {
+        id: "maca-fuji",
+        nome: "Maçã Fuji Doce",
+        categoria: "Frutas",
+        unidade: "Pacote ~600g (4 un)",
+        preco: 7.90,
+        emoji: "🍎",
+        corFundo: "bg-red-100/70 dark:bg-red-900/30",
+        disponivel: true
+      },
+      {
+        id: "mamao-formosa",
+        nome: "Mamão Formosa",
+        categoria: "Frutas",
+        unidade: "Unidade (~1,2kg)",
+        preco: 8.50,
+        emoji: "🍈",
+        corFundo: "bg-amber-100/80 dark:bg-amber-900/30",
+        disponivel: true
+      },
+      {
+        id: "laranja-pera",
+        nome: "Laranja Pera (Caldo)",
+        categoria: "Frutas",
+        unidade: "Saco ~1kg",
+        preco: 5.20,
+        emoji: "🍊",
+        corFundo: "bg-orange-100/70 dark:bg-orange-900/30",
+        disponivel: true
+      },
+      {
+        id: "limao-tahiti",
+        nome: "Limão Tahiti",
+        categoria: "Frutas",
+        unidade: "Pacote ~500g",
+        preco: 3.80,
+        emoji: "🍋",
+        corFundo: "bg-lime-100/70 dark:bg-lime-900/30",
+        disponivel: true
+      },
+      {
+        id: "abacate-manteiga",
+        nome: "Abacate Manteiga",
+        categoria: "Frutas",
+        unidade: "Unidade (~600g)",
+        preco: 6.20,
+        emoji: "🥑",
+        corFundo: "bg-emerald-100/70 dark:bg-emerald-900/30",
+        disponivel: true
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 3. ESTADO DA APLICAÇÃO E CHAVES DE STORAGE
+     * ============================================================================
+     */
+    const STORAGE_KEYS = {
+      CART: "horta_na_porta_cart_v1",
+      CUSTOMER: "horta_na_porta_customer_v1",
+      THEME: "horta_na_porta_theme_v1"
+    };
+
+    const state = {
+      cart: {}, // Formato: { "batata-inglesa": 2, "banana-prata": 1 }
+      selectedCategory: "Todos",
+      searchQuery: "",
+      customer: {
+        name: "",
+        address: "",
+        notes: ""
+      }
+    };
+
+    const CATEGORIAS = ["Todos", "Legumes", "Verduras", "Frutas"];
+
+    /**
+     * ============================================================================
+     * 4. UTILITÁRIOS (MOEDA, CLIPBOARD E TOAST)
+     * ============================================================================
+     */
+    function formatBRL(value) {
+      return value.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+      });
+    }
+
+    let toastTimeout = null;
+    function showToast(message, icon = "✅") {
+      const toastEl = document.getElementById("toast");
+      const msgEl = document.getElementById("toast-message");
+      const iconEl = document.getElementById("toast-icon");
+
+      msgEl.textContent = message;
+      iconEl.textContent = icon;
+
+      toastEl.classList.remove("opacity-0", "-translate-y-3");
+      toastEl.classList.add("opacity-100", "translate-y-0");
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastEl.classList.remove("opacity-100", "translate-y-0");
+        toastEl.classList.add("opacity-0", "-translate-y-3");
+      }, 2600);
+    }
+
+    /**
+     * Copia texto compatível com navegadores móveis e iframes (usando execCommand como fallback seguro)
+     */
+    function copyTextToClipboard(text, successMessage) {
+      try {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-9999px";
+        textArea.style.top = "0";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        const successful = document.execCommand("copy");
+        document.body.removeChild(textArea);
+
+        if (successful) {
+          showToast(successMessage, "📋");
+        } else if (navigator.clipboard) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMessage, "📋"));
+        }
+      } catch (err) {
+        console.error("Erro ao copiar texto:", err);
+        showToast("Não foi possível copiar automaticamente.", "⚠️");
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 5. PERSISTÊNCIA (LOCALSTORAGE) E TEMA CLARO/ESCURO
+     * ============================================================================
+     */
+    function loadFromStorage() {
+      try {
+        // Carrega carrinho
+        const savedCart = localStorage.getItem(STORAGE_KEYS.CART);
+        if (savedCart) {
+          const parsedCart = JSON.parse(savedCart);
+          // Filtra apenas produtos que ainda existem e estão disponíveis no catálogo atual
+          Object.keys(parsedCart).forEach((prodId) => {
+            const product = CATALOGO_PRODUTOS.find((p) => p.id === prodId && p.disponivel);
+            if (product && parsedCart[prodId] > 0) {
+              state.cart[prodId] = parsedCart[prodId];
+            }
+          });
+        }
+
+        // Carrega dados do cliente
+        const savedCustomer = localStorage.getItem(STORAGE_KEYS.CUSTOMER);
+        if (savedCustomer) {
+          state.customer = { ...state.customer, ...JSON.parse(savedCustomer) };
+        }
+      } catch (error) {
+        console.warn("Erro ao ler localStorage:", error);
+      }
+    }
+
+    function saveCartToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(state.cart));
+      } catch (error) {
+        console.warn("Erro ao salvar carrinho:", error);
+      }
+    }
+
+    function saveCustomerToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CUSTOMER, JSON.stringify(state.customer));
+      } catch (error) {
+        console.warn("Erro ao salvar dados do cliente:", error);
+      }
+    }
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+      if (savedTheme === "dark" || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem(STORAGE_KEYS.THEME, isDark ? "dark" : "light");
+    }
+
+    /**
+     * ============================================================================
+     * 6. CÁLCULOS DO CARRINHO
+     * ============================================================================
+     */
+    function getCartSummary() {
+      let totalItems = 0;
+      let totalPrice = 0;
+      const itemsList = [];
+
+      Object.entries(state.cart).forEach(([id, qty]) => {
+        if (qty <= 0) return;
+        const product = CATALOGO_PRODUTOS.find((p) => p.id === id);
+        if (product) {
+          const subtotal = product.preco * qty;
+          totalItems += qty;
+          totalPrice += subtotal;
+          itemsList.push({
+            ...product,
+            qty,
+            subtotal
+          });
+        }
+      });
+
+      const missingForMin = Math.max(0, CONFIG_LOJA.pedidoMinimo - totalPrice);
+      const reachedMin = totalPrice >= CONFIG_LOJA.pedidoMinimo;
+      const progressPercent = Math.min(100, Math.round((totalPrice / CONFIG_LOJA.pedidoMinimo) * 100));
+
+      return {
+        itemsList,
+        totalItems,
+        totalPrice,
+        missingForMin,
+        reachedMin,
+        progressPercent
+      };
+    }
+
+    function updateItemQuantity(productId, delta) {
+      const currentQty = state.cart[productId] || 0;
+      const nextQty = Math.max(0, currentQty + delta);
+
+      if (nextQty === 0) {
+        delete state.cart[productId];
+      } else {
+        state.cart[productId] = nextQty;
+      }
+
+      saveCartToStorage();
+      renderProducts();
+      renderFooter();
+      renderModalCart();
+    }
+
+    /**
+     * ============================================================================
+     * 7. RENDERIZAÇÃO DA INTERFACE (CATEGORIAS, PRODUTOS, RODAPÉ E MODAL)
+     * ============================================================================
+     */
+    function renderCategoryTabs() {
+      const container = document.getElementById("category-tabs");
+      container.innerHTML = CATEGORIAS.map((cat) => {
+        const isActive = state.selectedCategory === cat;
+        const activeClasses = isActive
+          ? "bg-brand-600 text-white shadow-sm shadow-brand-600/20"
+          : "bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300";
+
+        return `
+          <button
+            type="button"
+            data-category="${cat}"
+            class="category-tab px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition active:scale-95 ${activeClasses}"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join("");
+
+      // Eventos de clique nas abas
+      container.querySelectorAll(".category-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedCategory = btn.dataset.category;
+          renderCategoryTabs();
+          renderProducts();
+        });
+      });
+    }
+
+    function renderProducts() {
+      const listContainer = document.getElementById("product-list");
+      const emptyState = document.getElementById("empty-state");
+      const countLabel = document.getElementById("items-count-label");
+      const heading = document.getElementById("catalog-heading");
+
+      const query = state.searchQuery.trim().toLowerCase();
+
+      const filtered = CATALOGO_PRODUTOS.filter((item) => {
+        if (!item.disponivel) return false;
+        const matchesCategory = state.selectedCategory === "Todos" || item.categoria === state.selectedCategory;
+        const matchesSearch = item.nome.toLowerCase().includes(query) || item.unidade.toLowerCase().includes(query);
+        return matchesCategory && matchesSearch;
+      });
+
+      heading.textContent = state.selectedCategory === "Todos" ? "Catálogo da Semana" : state.selectedCategory;
+      countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "itens"}`;
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+
+      listContainer.innerHTML = filtered.map((product) => {
+        const qty = state.cart[product.id] || 0;
+        const isSelected = qty > 0;
+
+        const borderClass = isSelected
+          ? "border-brand-500/80 dark:border-brand-500/70 bg-brand-50/20 dark:bg-brand-950/20"
+          : "border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900";
+
+        return `
+          <article class="p-3 rounded-2xl border ${borderClass} flex items-center justify-between gap-3 transition-all">
+            <!-- Visual + Informações -->
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-14 h-14 rounded-2xl ${product.corFundo} flex items-center justify-center text-3xl flex-shrink-0 select-none shadow-2xs" aria-hidden="true">
+                ${product.emoji}
+              </div>
+              <div class="min-w-0">
+                <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  ${product.categoria}
+                </span>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white truncate">
+                  ${product.nome}
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                  ${product.unidade}
+                </p>
+                <p class="text-sm font-extrabold text-brand-700 dark:text-brand-400 mt-0.5">
+                  ${formatBRL(product.preco)}
+                </p>
+              </div>
+            </div>
+
+            <!-- Controles de Quantidade (- / Qtd / +) -->
+            <div class="flex-shrink-0">
+              ${
+                qty === 0
+                  ? `
+                    <button
+                      type="button"
+                      onclick="updateItemQuantity('${product.id}', 1)"
+                      aria-label="Adicionar ${product.nome}"
+                      class="px-3.5 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/80 dark:hover:bg-brand-900 border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300 font-bold text-xs flex items-center gap-1 transition active:scale-95"
+                    >
+                      <span class="text-base leading-none">+</span>
+                      <span>Adicionar</span>
+                    </button>
+                  `
+                  : `
+                    <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1 border border-slate-200 dark:border-slate-700">
+                      <button
+                        type="button"
+                        onclick="updateItemQuantity('${product.id}', -1)"
+                        aria-label="Diminuir quantidade de ${product.nome}"
+                        class="w-8 h-8 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-extrabold text-base flex items-center justify-center shadow-2xs hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950 dark:hover:text-rose-400 transition active:scale-90"
+                      >
+                        −
+                      </button>
+                      <span class="w-8 text-center text-sm font-extrabold text-slate-900 dark:text-white select-none">
+                        ${qty}
+                      </span>
+                      <button
+                        type="button"
+                        onclick="updateItemQuantity('${product.id}', 1)"
+                        aria-label="Aumentar quantidade de ${product.nome}"
+                        class="w-8 h-8 rounded-lg bg-brand-600 text-white font-extrabold text-base flex items-center justify-center shadow-2xs hover:bg-brand-700 transition active:scale-90"
+                      >
+                        +
+                      </button>
+                    </div>
+                  `
+              }
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderFooter() {
+      const summary = getCartSummary();
+
+      const statusEl = document.getElementById("min-order-status");
+      const percentEl = document.getElementById("min-order-percent");
+      const progressEl = document.getElementById("min-order-progress");
+      const badgeQtyEl = document.getElementById("footer-badge-qty");
+      const totalPriceEl = document.getElementById("footer-total-price");
+      const openCartBtn = document.getElementById("open-cart-btn");
+
+      // Atualiza texto e barra de progresso
+      if (summary.reachedMin) {
+        statusEl.innerHTML = `<span class="text-brand-600 dark:text-brand-400">🎉 Pedido mínimo atingido!</span>`;
+        progressEl.classList.remove("bg-amber-500");
+        progressEl.classList.add("bg-brand-500");
+      } else {
+        statusEl.textContent = `Faltam ${formatBRL(summary.missingForMin)} para o pedido mínimo`;
+        progressEl.classList.remove("bg-brand-500");
+        progressEl.classList.add("bg-amber-500");
+      }
+
+      percentEl.textContent = `${summary.progressPercent}%`;
+      progressEl.style.width = `${summary.progressPercent}%`;
+
+      badgeQtyEl.textContent = `${summary.totalItems} ${summary.totalItems === 1 ? "item" : "itens"}`;
+      totalPriceEl.textContent = formatBRL(summary.totalPrice);
+
+      // Estilo visual do botão Ver Carrinho
+      if (summary.reachedMin) {
+        openCartBtn.className = "px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-2 transition active:scale-95 bg-brand-600 hover:bg-brand-700 text-white shadow-lg shadow-brand-600/25";
+      } else if (summary.totalItems > 0) {
+        openCartBtn.className = "px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-2 transition active:scale-95 bg-slate-800 dark:bg-slate-700 text-white";
+      } else {
+        openCartBtn.className = "px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-2 transition active:scale-95 bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400";
+      }
+    }
+
+    function renderModalCart() {
+      const summary = getCartSummary();
+      const container = document.getElementById("cart-items-container");
+      const modalTotalEl = document.getElementById("modal-total-price");
+      const minWarningEl = document.getElementById("modal-min-warning");
+      const minWarningTextEl = document.getElementById("modal-min-warning-text");
+      const sendWhatsappBtn = document.getElementById("send-whatsapp-btn");
+
+      modalTotalEl.textContent = formatBRL(summary.totalPrice);
+
+      // Aviso de pedido mínimo
+      if (!summary.reachedMin) {
+        minWarningEl.classList.remove("hidden");
+        minWarningTextEl.textContent = `O pedido mínimo é ${formatBRL(CONFIG_LOJA.pedidoMinimo)}. Adicione mais ${formatBRL(summary.missingForMin)} para liberar o envio.`;
+        sendWhatsappBtn.disabled = true;
+      } else {
+        minWarningEl.classList.add("hidden");
+        sendWhatsappBtn.disabled = false;
+      }
+
+      if (summary.itemsList.length === 0) {
+        container.innerHTML = `
+          <div class="p-6 text-center rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-dashed border-slate-200 dark:border-slate-700">
+            <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Seu carrinho está vazio</p>
+            <p class="text-xs text-slate-400 mt-1">Volte ao catálogo e escolha seus itens frescos.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = summary.itemsList.map((item) => `
+        <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-2xl flex-shrink-0">${item.emoji}</span>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${item.nome}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                ${item.qty}x ${formatBRL(item.preco)} • <strong class="text-slate-700 dark:text-slate-200">${formatBRL(item.subtotal)}</strong>
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button
+              type="button"
+              onclick="updateItemQuantity('${item.id}', -1)"
+              aria-label="Remover uma unidade de ${item.nome}"
+              class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-bold text-sm flex items-center justify-center active:scale-90"
+            >
+              −
+            </button>
+            <span class="w-5 text-center text-xs font-extrabold">${item.qty}</span>
+            <button
+              type="button"
+              onclick="updateItemQuantity('${item.id}', 1)"
+              aria-label="Adicionar uma unidade de ${item.nome}"
+              class="w-7 h-7 rounded-lg bg-brand-600 text-white font-bold text-sm flex items-center justify-center active:scale-90"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    /**
+     * ============================================================================
+     * 8. GERAÇÃO DA MENSAGEM FORMATADA E INTEGRAÇÃO WHATSAPP
+     * ============================================================================
+     */
+    function validateCheckoutForm() {
+      const nameInput = document.getElementById("customer-name");
+      const addressInput = document.getElementById("customer-address");
+      const errorName = document.getElementById("error-name");
+      const errorAddress = document.getElementById("error-address");
+
+      let isValid = true;
+
+      if (!nameInput.value.trim()) {
+        errorName.classList.remove("hidden");
+        nameInput.classList.add("border-rose-500");
+        isValid = false;
+      } else {
+        errorName.classList.add("hidden");
+        nameInput.classList.remove("border-rose-500");
+      }
+
+      if (!addressInput.value.trim()) {
+        errorAddress.classList.remove("hidden");
+        addressInput.classList.add("border-rose-500");
+        isValid = false;
+      } else {
+        errorAddress.classList.add("hidden");
+        addressInput.classList.remove("border-rose-500");
+      }
+
+      return isValid;
+    }
+
+    function buildWhatsAppOrderText() {
+      const summary = getCartSummary();
+      const name = document.getElementById("customer-name").value.trim() || "Cliente";
+      const address = document.getElementById("customer-address").value.trim() || "A combinar";
+      const notes = document.getElementById("customer-notes").value.trim();
+
+      const lines = [
+        `🥬 *NOVO PEDIDO - ${CONFIG_LOJA.nomeLoja.toUpperCase()}*`,
+        `📅 *Entrega prevista:* ${CONFIG_LOJA.diaEntrega}`,
+        ``,
+        `👤 *Cliente:* ${name}`,
+        `📍 *Endereço:* ${address}`
+      ];
+
+      if (notes) {
+        lines.push(`📝 *Obs:* ${notes}`);
+      }
+
+      lines.push(``, `🛒 *ITENS DO PEDIDO:*`);
+
+      summary.itemsList.forEach((item, index) => {
+        lines.push(
+          `${index + 1}. *${item.qty}x ${item.nome}* (${item.unidade}) — ${formatBRL(item.subtotal)}`
+        );
+      });
+
+      lines.push(
+        ``,
+        `💰 *TOTAL DO PEDIDO: ${formatBRL(summary.totalPrice)}*`,
+        `────────────────────`,
+        `💠 *Pagamento Antecipado via Pix:*`,
+        `Chave (${CONFIG_LOJA.tipoChavePix}): \`${CONFIG_LOJA.chavePix}\``,
+        `_(Vou enviar o comprovante por aqui para confirmar a reserva!)_`
+      );
+
+      return lines.join("\n");
+    }
+
+    function handleSendWhatsApp() {
+      const summary = getCartSummary();
+      if (!summary.reachedMin) {
+        showToast(`Pedido mínimo de ${formatBRL(CONFIG_LOJA.pedidoMinimo)} não atingido.`, "⚠️");
+        return;
+      }
+
+      if (!validateCheckoutForm()) {
+        showToast("Preencha seu nome e endereço para continuar.", "⚠️");
+        return;
+      }
+
+      // Salva os dados do cliente para próximas compras
+      state.customer.name = document.getElementById("customer-name").value.trim();
+      state.customer.address = document.getElementById("customer-address").value.trim();
+      state.customer.notes = document.getElementById("customer-notes").value.trim();
+      saveCustomerToStorage();
+
+      const message = buildWhatsAppOrderText();
+      const encodedText = encodeURIComponent(message);
+      const whatsappUrl = `https://wa.me/${CONFIG_LOJA.whatsappNumero}?text=${encodedText}`;
+
+      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    }
+
+    /**
+     * ============================================================================
+     * 9. CONTROLE DO MODAL E INICIALIZAÇÃO
+     * ============================================================================
+     */
+    function openModal() {
+      renderModalCart();
+      const modal = document.getElementById("checkout-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      const modal = document.getElementById("checkout-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    function initApp() {
+      // 1. Aplica configurações da loja na UI
+      document.getElementById("store-name").textContent = CONFIG_LOJA.nomeLoja;
+      document.getElementById("operational-notice").textContent = `Pedidos até ${CONFIG_LOJA.diaCorte} • Entrega ${CONFIG_LOJA.diaEntrega}`;
+      document.getElementById("pix-type-label").textContent = CONFIG_LOJA.tipoChavePix;
+      document.getElementById("pix-key-display").textContent = CONFIG_LOJA.chavePix;
+
+      // 2. Inicializa tema e dados salvos
+      initTheme();
+      loadFromStorage();
+
+      // 3. Preenche inputs do formulário com dados salvos
+      document.getElementById("customer-name").value = state.customer.name || "";
+      document.getElementById("customer-address").value = state.customer.address || "";
+      document.getElementById("customer-notes").value = state.customer.notes || "";
+
+      // 4. Renderiza componentes iniciais
+      renderCategoryTabs();
+      renderProducts();
+      renderFooter();
+
+      // 5. Event Listeners
+      document.getElementById("theme-toggle-btn").addEventListener("click", toggleTheme);
+
+      // Busca
+      const searchInput = document.getElementById("search-input");
+      const clearSearchBtn = document.getElementById("clear-search-btn");
+
+      searchInput.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle("hidden", !state.searchQuery);
+        renderProducts();
+      });
+
+      clearSearchBtn.addEventListener("click", () => {
+        state.searchQuery = "";
+        searchInput.value = "";
+        clearSearchBtn.classList.add("hidden");
+        renderProducts();
+      });
+
+      document.getElementById("reset-filters-btn").addEventListener("click", () => {
+        state.selectedCategory = "Todos";
+        state.searchQuery = "";
+        searchInput.value = "";
+        clearSearchBtn.classList.add("hidden");
+        renderCategoryTabs();
+        renderProducts();
+      });
+
+      // Modal e Carrinho
+      document.getElementById("open-cart-btn").addEventListener("click", openModal);
+      document.getElementById("close-modal-btn").addEventListener("click", closeModal);
+      document.getElementById("modal-backdrop").addEventListener("click", closeModal);
+
+      document.getElementById("clear-cart-btn").addEventListener("click", () => {
+        state.cart = {};
+        saveCartToStorage();
+        renderProducts();
+        renderFooter();
+        renderModalCart();
+        showToast("Carrinho esvaziado.", "🗑️");
+      });
+
+      // Salvar inputs em tempo real
+      ["customer-name", "customer-address", "customer-notes"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", () => {
+          state.customer.name = document.getElementById("customer-name").value;
+          state.customer.address = document.getElementById("customer-address").value;
+          state.customer.notes = document.getElementById("customer-notes").value;
+          saveCustomerToStorage();
+          if (id !== "customer-notes") validateCheckoutForm();
+        });
+      });
+
+      // Copiar chave Pix
+      document.getElementById("copy-pix-btn").addEventListener("click", () => {
+        copyTextToClipboard(CONFIG_LOJA.chavePix, "Chave Pix copiada!");
+      });
+
+      // Copiar texto do pedido manualmente
+      document.getElementById("copy-order-text-btn").addEventListener("click", () => {
+        const summary = getCartSummary();
+        if (summary.totalItems === 0) {
+          showToast("Adicione itens ao carrinho primeiro.", "⚠️");
+          return;
+        }
+        const text = buildWhatsAppOrderText();
+        copyTextToClipboard(text, "Resumo do pedido copiado!");
+      });
+
+      // Enviar para o WhatsApp
+      document.getElementById("send-whatsapp-btn").addEventListener("click", handleSendWhatsApp);
+    }
+
+    // Inicia quando o DOM estiver pronto
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
