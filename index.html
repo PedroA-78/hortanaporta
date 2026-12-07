@@ -3,28 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Horta na Porta — Fresquinho, perto de você</title>
-
+  <title>Horta na Porta • Hortifrúti Fresco sob Demanda</title>
+  
+  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Configuração do Tailwind para suportar Dark Mode via classe e paleta personalizada -->
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            display: ['Fraunces', 'Georgia', 'serif'],
-            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
           },
           colors: {
-            horta: {
-              creme: '#F7F5ED',
-              areia: '#EFECE2',
-              borda: '#E2DFD5',
-              floresta: '#244C3A',
-              florestaEscura: '#1A382A',
-              salvia: '#A9B99A',
-              grafite: '#292D29',
-              muted: '#5A615A',
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              300: '#86efac',
+              400: '#4ade80',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
             }
           }
         }
@@ -32,48 +36,72 @@
     };
   </script>
 
+  <!-- Fonte Inter (Google Fonts) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    @keyframes slideUp {
-      from { transform: translateY(100%); opacity: 0.7; }
-      to { transform: translateY(0); opacity: 1; }
+    /* Esconde a barra de rolagem horizontal das abas mantendo a funcionalidade de deslizar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
     }
-    .animate-slide-up { animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Animação suave para abertura do drawer e notificações */
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+        opacity: 0.6;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .animate-slide-up {
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
   </style>
 </head>
-<body class="bg-horta-creme dark:bg-stone-950 text-horta-grafite dark:text-stone-100 font-sans antialiased transition-colors">
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-brand-500 selection:text-white">
 
-  <div class="min-h-screen max-w-[480px] mx-auto bg-horta-creme dark:bg-stone-900 border-x border-horta-borda dark:border-stone-800 flex flex-col relative pb-40">
+  <!-- Container Mobile-First centralizado (máximo 480px em desktop) -->
+  <div class="min-h-screen max-w-[480px] mx-auto bg-white dark:bg-slate-900 shadow-xl shadow-slate-200/70 dark:shadow-none border-x border-slate-200/70 dark:border-slate-800 flex flex-col relative pb-36">
 
-    <!-- ================= CABEÇALHO ================= -->
-    <header id="topo" class="sticky top-0 z-30 bg-horta-creme/95 dark:bg-stone-900/95 backdrop-blur-sm border-b border-horta-borda dark:border-stone-800 px-4 py-3">
-      <div class="flex items-center justify-between gap-2">
-        <a href="#topo" class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-horta-floresta dark:bg-horta-salvia flex-shrink-0"></span>
-            <h1 id="store-name" class="font-display text-lg font-semibold tracking-tight text-horta-floresta dark:text-white truncate">
+    <!-- ================= CABEÇALHO FIXO ================= -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 pt-3.5 pb-3 transition-colors">
+      <!-- Linha Superior: Logo + Botão Tema -->
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-brand-100 dark:bg-brand-900/50 border border-brand-200 dark:border-brand-800 flex items-center justify-center text-xl shadow-sm" aria-hidden="true">
+            🥬
+          </div>
+          <div>
+            <h1 id="store-name" class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
               Horta na Porta
             </h1>
+            <p class="text-xs font-medium text-brand-700 dark:text-brand-400">
+              Colhido e entregue direto pra você
+            </p>
           </div>
-          <p class="text-[11px] font-medium text-horta-muted dark:text-stone-400 pl-4.5">
-            Fresquinho, perto de você
-          </p>
-        </a>
+        </div>
 
-        <div class="flex items-center gap-1.5 flex-shrink-0">
-          <span id="catalog-sync-badge" class="text-[10px] font-semibold px-2 py-1 rounded-md bg-horta-areia dark:bg-stone-800 text-horta-floresta dark:text-stone-300 border border-horta-borda dark:border-stone-700">
-            Conectando...
-          </span>
-
-          <button id="sync-catalog-btn" type="button" title="Atualizar catálogo" aria-label="Atualizar catálogo"
-            class="w-9 h-9 rounded-lg bg-white dark:bg-stone-800 border border-horta-borda dark:border-stone-700 flex items-center justify-center text-horta-grafite dark:text-stone-200 hover:bg-horta-areia transition active:scale-95">
-            <svg id="sync-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <!-- Botão Alternar Tema (Claro / Escuro) -->
+        <div class="flex items-center gap-1.5">
+          <!-- Botão Atualizar Catálogo -->
+          <button
+            id="sync-catalog-btn"
+            type="button"
+            title="Atualizar catálogo de produtos"
+            aria-label="Atualizar catálogo de produtos"
+            class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95"
+          >
+            <svg id="sync-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
               <path d="M3 3v5h5"></path>
               <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
@@ -81,315 +109,362 @@
             </svg>
           </button>
 
-          <button id="theme-toggle-btn" type="button" aria-label="Alternar tema"
-            class="w-9 h-9 rounded-lg bg-white dark:bg-stone-800 border border-horta-borda dark:border-stone-700 flex items-center justify-center text-horta-grafite dark:text-stone-200 hover:bg-horta-areia transition active:scale-95">
-            <svg class="w-4 h-4 hidden dark:block text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            aria-label="Alternar tema claro ou escuro"
+            class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95"
+          >
+            <!-- Ícone Sol (visível no dark mode) -->
+            <svg id="icon-sun" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="4"></circle>
               <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
             </svg>
-            <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <!-- Ícone Lua (visível no light mode) -->
+            <svg id="icon-moon" class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
             </svg>
           </button>
         </div>
       </div>
+
+      <!-- Banner de Aviso Operacional + Status do Catálogo -->
+      <div class="bg-brand-50 dark:bg-brand-950/60 border border-brand-200/80 dark:border-brand-800/70 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs font-medium text-brand-900 dark:text-brand-200">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="flex-shrink-0 w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
+          <span id="operational-notice" class="truncate">Pedidos até Quinta 18h • Entrega Sexta manhã</span>
+        </div>
+        <span id="catalog-sync-badge" class="flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/80 dark:bg-slate-900/80 text-brand-700 dark:text-brand-300 border border-brand-200/60 dark:border-brand-800">
+          Conectando...
+        </span>
+      </div>
+
+      <!-- Barra de Busca -->
+      <div class="mt-2.5 relative">
+        <input id="product-search" type="search" placeholder="Buscar frutas, legumes..." aria-label="Buscar produtos"
+          class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-brand-500 text-slate-900 dark:text-white" />
+      </div>
+
+      <!-- Abas Horizontais de Categoria -->
+      <nav aria-label="Categorias de produtos" class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="category-tabs">
+        <!-- Preenchido via JS -->
+      </nav>
     </header>
 
-    <!-- ================= CONTEÚDO PRINCIPAL ================= -->
-    <main class="flex-1">
-
-      <!-- Primeira Dobra: Proposta de Valor, Calendário e CTA -->
-      <section class="px-4 pt-5 pb-4 border-b border-horta-borda dark:border-stone-800">
-        <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-horta-floresta dark:text-horta-salvia bg-horta-areia dark:bg-stone-800 border border-horta-borda dark:border-stone-700 px-2.5 py-1 rounded-md mb-3">
-          <span>Pedidos semanais</span>
-          <span>•</span>
-          <span id="operational-notice">Até quarta • Entrega sex e sáb</span>
-        </div>
-
-        <h2 class="font-display text-2xl font-semibold leading-snug text-horta-grafite dark:text-white">
-          Hortifrúti fresco selecionado na semana, direto na sua porta.
+    <!-- ================= CATÁLOGO DE PRODUTOS ================= -->
+    <main class="flex-1 px-4 pt-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="catalog-heading" class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Catálogo da Semana
         </h2>
-        <p class="mt-2 text-sm text-horta-muted dark:text-stone-300 leading-relaxed">
-          Feito para facilitar o dia a dia de quem mora mais afastado do centro, com compra simples pelo celular, cestas prontas ou avulsos e pagamento via Pix.
+        <span id="items-count-label" class="text-xs font-medium text-slate-400 dark:text-slate-500">
+          Carregando produtos...
+        </span>
+      </div>
+
+      <!-- Grid / Lista de Cards de Produtos -->
+      <div id="product-list" class="space-y-3">
+        <!-- Skeleton Loading inicial -->
+        <div class="animate-pulse space-y-3">
+          <div class="h-24 rounded-2xl bg-slate-100 dark:bg-slate-800/70"></div>
+          <div class="h-24 rounded-2xl bg-slate-100 dark:bg-slate-800/70"></div>
+          <div class="h-24 rounded-2xl bg-slate-100 dark:bg-slate-800/70"></div>
+        </div>
+      </div>
+
+      <!-- Estado Vazio (quando busca não encontra nada) -->
+      <div id="empty-state" class="hidden py-12 text-center">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-3xl">
+          🔍
+        </div>
+        <h3 class="text-base font-bold text-slate-800 dark:text-slate-200">Nenhum item encontrado</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-xs mx-auto">
+          Tente buscar por outro nome ou volte para a aba "Todos".
         </p>
-
-        <div class="mt-4 flex gap-2.5">
-          <a href="#catalogo" class="flex-1 py-3 px-4 rounded-lg bg-horta-floresta hover:bg-horta-florestaEscura text-white font-semibold text-sm text-center transition active:scale-[0.99]">
-            Montar pedido da semana
-          </a>
-          <a href="#cestas" class="py-3 px-4 rounded-lg bg-white dark:bg-stone-800 border border-horta-borda dark:border-stone-700 text-horta-grafite dark:text-stone-200 font-semibold text-sm hover:bg-horta-areia transition">
-            Ver cestas
-          </a>
-        </div>
-
-        <!-- Calendário Semanal -->
-        <div class="grid grid-cols-3 gap-2 mt-4">
-          <div class="bg-white dark:bg-stone-800/70 border border-horta-borda dark:border-stone-700 rounded-lg p-2.5">
-            <p class="text-[11px] font-bold text-horta-floresta dark:text-horta-salvia">Até Quarta</p>
-            <p class="text-xs text-horta-muted dark:text-stone-300 mt-0.5 leading-snug">Você escolhe itens e cestas no site</p>
-          </div>
-          <div class="bg-white dark:bg-stone-800/70 border border-horta-borda dark:border-stone-700 rounded-lg p-2.5">
-            <p class="text-[11px] font-bold text-horta-floresta dark:text-horta-salvia">Quinta-feira</p>
-            <p class="text-xs text-horta-muted dark:text-stone-300 mt-0.5 leading-snug">Organização e compra dos frescos</p>
-          </div>
-          <div class="bg-white dark:bg-stone-800/70 border border-horta-borda dark:border-stone-700 rounded-lg p-2.5">
-            <p class="text-[11px] font-bold text-horta-floresta dark:text-horta-salvia">Sex e Sáb</p>
-            <p class="text-xs text-horta-muted dark:text-stone-300 mt-0.5 leading-snug">Entrega na sua casa com agendamento</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Seção de Cestas em Destaque -->
-      <section id="cestas" class="px-4 py-5 border-b border-horta-borda dark:border-stone-800">
-        <div class="flex items-baseline justify-between mb-3">
-          <div>
-            <h2 class="font-display text-lg font-semibold text-horta-grafite dark:text-white">Cestas da semana</h2>
-            <p class="text-xs text-horta-muted dark:text-stone-400">Práticas para montar a base da casa ou personalizar</p>
-          </div>
-        </div>
-
-        <div id="baskets-list" class="flex gap-3 overflow-x-auto no-scrollbar pb-1 snap-x snap-mandatory">
-          <!-- Renderizado via JS -->
-        </div>
-      </section>
-
-      <!-- Catálogo de Produtos (2 colunas no mobile) -->
-      <section id="catalogo" class="px-4 pt-5 pb-4">
-        <div class="flex items-baseline justify-between mb-3">
-          <h2 id="catalog-heading" class="font-display text-lg font-semibold text-horta-grafite dark:text-white">
-            Produtos da semana
-          </h2>
-          <span id="items-count-label" class="text-xs font-medium text-horta-muted dark:text-stone-400">
-            Carregando...
-          </span>
-        </div>
-
-        <!-- Busca -->
-        <div class="mb-3">
-          <input id="product-search" type="search" placeholder="Buscar frutas, verduras, legumes ou temperos..." aria-label="Buscar produtos"
-            class="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-stone-800 border border-horta-borda dark:border-stone-700 text-sm text-horta-grafite dark:text-white placeholder:text-horta-muted outline-none focus:border-horta-floresta transition" />
-        </div>
-
-        <!-- Categorias -->
-        <nav id="category-tabs" aria-label="Categorias" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-3">
-          <!-- Renderizado via JS -->
-        </nav>
-
-        <!-- Grid 2 Colunas -->
-        <div id="product-list" class="grid grid-cols-2 gap-3">
-          <div class="h-48 rounded-lg bg-horta-areia dark:bg-stone-800 animate-pulse"></div>
-          <div class="h-48 rounded-lg bg-horta-areia dark:bg-stone-800 animate-pulse"></div>
-        </div>
-
-        <!-- Estado Vazio -->
-        <div id="empty-state" class="hidden py-10 text-center bg-white dark:bg-stone-800/50 border border-horta-borda dark:border-stone-800 rounded-lg mt-2 px-4">
-          <h3 class="font-display text-base font-semibold text-horta-grafite dark:text-stone-100">Nenhum item encontrado</h3>
-          <p class="text-xs text-horta-muted dark:text-stone-400 mt-1">Tente outro termo ou limpe os filtros.</p>
-          <button type="button" id="reset-filters-btn"
-            class="mt-3 px-4 py-2 rounded-lg bg-horta-floresta text-white text-xs font-semibold hover:bg-horta-florestaEscura transition">
-            Mostrar todos os itens
-          </button>
-        </div>
-      </section>
-
-      <!-- Como Funciona, Entrega e Pagamento -->
-      <section id="como-funciona" class="px-4 pt-2 pb-4 space-y-3">
-        <div class="bg-white dark:bg-stone-800/60 border border-horta-borda dark:border-stone-800 rounded-lg p-4">
-          <h2 class="font-display text-base font-semibold text-horta-grafite dark:text-white mb-2">Como funciona</h2>
-          <ol class="space-y-1.5 text-xs text-horta-muted dark:text-stone-300 list-decimal list-inside leading-relaxed">
-            <li>Escolha cestas prontas ou itens avulsos até <strong class="text-horta-grafite dark:text-white">quarta-feira</strong>.</li>
-            <li>Confira o valor do carrinho e atinja o <strong class="text-horta-grafite dark:text-white">pedido mínimo</strong>.</li>
-            <li>Finalize no WhatsApp com seus dados de entrega e faça o pagamento via <strong class="text-horta-grafite dark:text-white">Pix</strong>.</li>
-            <li>Receba seu hortifrúti fresco na <strong class="text-horta-grafite dark:text-white">sexta ou sábado</strong>.</li>
-          </ol>
-        </div>
-
-        <div class="bg-horta-areia/70 dark:bg-stone-800/40 border border-horta-borda dark:border-stone-800 rounded-lg p-4 text-xs text-horta-muted dark:text-stone-300 space-y-1">
-          <p class="font-semibold text-horta-grafite dark:text-white">Entrega e pagamento</p>
-          <p>Atendimento focado em bairros mais afastados do centro, com confirmação de rota pelo WhatsApp e pagamento antecipado via Pix para garantir a seleção dos produtos.</p>
-        </div>
-      </section>
+        <button
+          type="button"
+          id="reset-filters-btn"
+          class="mt-4 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition"
+        >
+          Mostrar todos os itens
+        </button>
+      </div>
     </main>
 
-    <!-- ================= RODAPÉ FIXO: PEDIDO MÍNIMO + NAVEGAÇÃO MOBILE ================= -->
+    <!-- ================= BARRA INFERIOR FIXA (CARRINHO & PEDIDO MÍNIMO) ================= -->
     <footer class="fixed bottom-0 left-0 right-0 z-30 pointer-events-none">
-      <div class="max-w-[480px] mx-auto px-3 pb-2.5 pointer-events-auto space-y-1.5">
-
-        <!-- Barra de Progresso + Resumo do Carrinho -->
-        <div class="bg-white/95 dark:bg-stone-900/95 backdrop-blur-sm border border-horta-borda dark:border-stone-700 rounded-lg shadow-lg p-3">
-          <div class="flex items-center justify-between text-[11px] font-semibold mb-1.5">
-            <span id="min-order-status" class="text-horta-muted dark:text-stone-300">
-              Faltam R$ 35,00 para o pedido mínimo
-            </span>
-            <span id="min-order-percent" class="text-horta-floresta dark:text-horta-salvia font-bold">0%</span>
+      <div class="max-w-[480px] mx-auto px-3 pb-3 pointer-events-auto">
+        <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl shadow-slate-900/15 dark:shadow-black/50 p-3.5 transition-colors">
+          
+          <!-- Barra de Progresso do Pedido Mínimo -->
+          <div class="mb-2.5">
+            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+              <span id="min-order-status" class="text-slate-600 dark:text-slate-300">
+                Faltam R$ 35,00 para o pedido mínimo
+              </span>
+              <span id="min-order-percent" class="text-brand-600 dark:text-brand-400 font-bold">
+                0%
+              </span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div
+                id="min-order-progress"
+                class="h-full bg-brand-500 rounded-full transition-all duration-300 ease-out"
+                style="width: 0%"
+              ></div>
+            </div>
           </div>
-          <div class="w-full h-1.5 bg-horta-areia dark:bg-stone-800 rounded-full overflow-hidden mb-2.5">
-            <div id="min-order-progress" class="h-full bg-horta-floresta dark:bg-horta-salvia rounded-full transition-all duration-300" style="width: 0%"></div>
-          </div>
 
+          <!-- Resumo Numérico + Botão Ver Carrinho -->
           <div class="flex items-center justify-between gap-3">
             <div>
               <div class="flex items-center gap-1.5">
-                <span class="text-[11px] text-horta-muted dark:text-stone-400">Total</span>
-                <span id="footer-badge-qty" class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-horta-areia dark:bg-stone-800 text-horta-floresta dark:text-horta-salvia">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Total do pedido</span>
+                <span id="footer-badge-qty" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-brand-100 dark:bg-brand-900/60 text-brand-700 dark:text-brand-300">
                   0 itens
                 </span>
               </div>
-              <p id="footer-total-price" class="text-base font-bold text-horta-grafite dark:text-white">R$ 0,00</p>
+              <p id="footer-total-price" class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                R$ 0,00
+              </p>
             </div>
 
-            <button id="open-cart-btn" type="button"
-              class="px-4 py-2.5 rounded-lg font-semibold text-xs flex items-center gap-1.5 transition active:scale-95 bg-horta-areia dark:bg-stone-800 text-horta-muted dark:text-stone-400">
-              <span>Ver carrinho</span>
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <button
+              id="open-cart-btn"
+              type="button"
+              class="px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-2 transition active:scale-95 bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+            >
+              <span>Ver Carrinho</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path d="M5 12h14m-7-7 7 7-7 7"></path>
               </svg>
             </button>
           </div>
         </div>
-
-        <!-- Barra Inferior de Navegação: Início, Cestas, Produtos, Carrinho -->
-        <nav aria-label="Navegação principal" class="grid grid-cols-4 bg-white dark:bg-stone-900 border border-horta-borda dark:border-stone-800 rounded-lg py-1.5 text-[11px] font-semibold shadow-sm">
-          <a href="#topo" class="flex flex-col items-center justify-center py-1 text-horta-floresta dark:text-horta-salvia">
-            <span>Início</span>
-          </a>
-          <a href="#cestas" class="flex flex-col items-center justify-center py-1 text-horta-muted dark:text-stone-400 hover:text-horta-floresta">
-            <span>Cestas</span>
-          </a>
-          <a href="#catalogo" class="flex flex-col items-center justify-center py-1 text-horta-muted dark:text-stone-400 hover:text-horta-floresta">
-            <span>Produtos</span>
-          </a>
-          <button type="button" id="nav-cart-btn" class="flex flex-col items-center justify-center py-1 text-horta-muted dark:text-stone-400 hover:text-horta-floresta">
-            <span>Carrinho (<span id="nav-cart-count">0</span>)</span>
-          </button>
-        </nav>
-
       </div>
     </footer>
+
   </div>
 
-  <!-- ================= MODAL DE PERSONALIZAÇÃO DE CESTA ================= -->
-  <div id="basket-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden flex-col justify-end bg-black/50">
-    <div id="basket-backdrop" class="flex-1 w-full"></div>
-    <div class="w-full max-w-[480px] mx-auto bg-horta-creme dark:bg-stone-900 rounded-t-2xl border-t border-horta-borda dark:border-stone-800 max-h-[82vh] flex flex-col animate-slide-up">
-      <div class="px-4 py-3.5 border-b border-horta-borda dark:border-stone-800 flex items-center justify-between bg-white dark:bg-stone-900 rounded-t-2xl">
-        <div>
-          <h3 id="basket-modal-title" class="font-display text-lg font-semibold text-horta-grafite dark:text-white">Cesta</h3>
-          <p id="basket-modal-subtitle" class="text-xs text-horta-muted dark:text-stone-400">Composição sugerida da semana</p>
-        </div>
-        <button id="close-basket-modal-btn" type="button" aria-label="Fechar" class="p-2 rounded-lg bg-horta-areia dark:bg-stone-800 text-xs font-bold">✕</button>
-      </div>
-      <div id="basket-modal-items" class="p-4 overflow-y-auto space-y-2 flex-1 text-sm"></div>
-      <div class="p-4 border-t border-horta-borda dark:border-stone-800 bg-white dark:bg-stone-900 flex items-center justify-between gap-3">
-        <div>
-          <span class="text-[11px] text-horta-muted block">Valor da cesta</span>
-          <strong id="basket-modal-price" class="text-base font-bold text-horta-floresta dark:text-horta-salvia">R$ 0,00</strong>
-        </div>
-        <button id="add-customized-basket-btn" type="button" class="px-5 py-2.5 rounded-lg bg-horta-floresta hover:bg-horta-florestaEscura text-white text-xs font-semibold transition">
-          Adicionar cesta ao carrinho
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= MODAL / DRAWER DE CHECKOUT ================= -->
-  <div id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 z-50 hidden flex-col justify-end bg-black/50">
+  <!-- ================= MODAL / DRAWER DE CHECKOUT E RESUMO ================= -->
+  <div
+    id="checkout-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    class="fixed inset-0 z-50 hidden flex-col justify-end bg-slate-950/60 backdrop-blur-xs"
+  >
+    <!-- Área clicável fora para fechar -->
     <div id="modal-backdrop" class="flex-1 w-full"></div>
 
-    <div class="w-full max-w-[480px] mx-auto bg-horta-creme dark:bg-stone-900 rounded-t-2xl border-t border-horta-borda dark:border-stone-800 max-h-[90vh] flex flex-col animate-slide-up">
-      <div class="px-4 py-3.5 border-b border-horta-borda dark:border-stone-800 flex items-center justify-between bg-white dark:bg-stone-900 rounded-t-2xl flex-shrink-0">
+    <!-- Conteúdo do Drawer -->
+    <div class="w-full max-w-[480px] mx-auto bg-white dark:bg-slate-900 rounded-t-3xl border-t border-slate-200 dark:border-slate-800 shadow-2xl max-h-[90vh] flex flex-col animate-slide-up">
+      
+      <!-- Cabeçalho do Drawer -->
+      <div class="px-5 pt-4 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between flex-shrink-0">
         <div>
-          <h2 id="modal-title" class="font-display text-lg font-semibold text-horta-grafite dark:text-white">Seu pedido</h2>
-          <p class="text-xs text-horta-muted dark:text-stone-400">Confira os itens, dados de entrega e Pix</p>
+          <h2 id="modal-title" class="text-lg font-extrabold text-slate-900 dark:text-white">
+            Seu Carrinho
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Revise os itens e preencha o endereço de entrega
+          </p>
         </div>
-        <button id="close-modal-btn" type="button" aria-label="Fechar carrinho" class="p-2 rounded-lg bg-horta-areia dark:bg-stone-800 text-xs font-bold">✕</button>
+        <button
+          id="close-modal-btn"
+          type="button"
+          aria-label="Fechar carrinho"
+          class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
       </div>
 
-      <div class="p-4 overflow-y-auto space-y-5 flex-1">
-        <div id="modal-min-warning" class="hidden p-3 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200">
-          <p class="font-bold">Pedido mínimo não atingido</p>
-          <p id="modal-min-warning-text" class="mt-0.5"></p>
+      <!-- Corpo Rolável do Drawer -->
+      <div class="p-5 overflow-y-auto space-y-6 flex-1">
+        
+        <!-- Aviso de Pedido Mínimo dentro do Modal (se não atingido) -->
+        <div id="modal-min-warning" class="hidden p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
+          <span class="text-base leading-none">⚠️</span>
+          <div>
+            <p class="font-bold">Pedido mínimo ainda não atingido</p>
+            <p id="modal-min-warning-text" class="mt-0.5">Adicione mais itens para liberar o envio pelo WhatsApp.</p>
+          </div>
         </div>
 
-        <section class="bg-white dark:bg-stone-900 border border-horta-borda dark:border-stone-800 rounded-lg p-3.5">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-horta-muted">Itens selecionados</h3>
-            <button id="clear-cart-btn" type="button" class="text-xs font-semibold text-rose-700 dark:text-rose-400">Limpar</button>
-          </div>
-          <div id="cart-items-container" class="space-y-2"></div>
-        </section>
-
-        <section class="bg-white dark:bg-stone-900 border border-horta-borda dark:border-stone-800 rounded-lg p-3.5 space-y-3">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-horta-muted">Informações de entrega</h3>
-
-          <div>
-            <label for="customer-name" class="block text-xs font-semibold mb-1">Nome completo *</label>
-            <input id="customer-name" type="text" placeholder="Ex: Mariana Silva" autocomplete="name"
-              class="w-full px-3 py-2 text-sm rounded-lg bg-horta-creme dark:bg-stone-800 border border-horta-borda dark:border-stone-700 outline-none focus:border-horta-floresta" />
-            <p id="error-name" class="hidden text-xs text-rose-600 mt-1">Informe seu nome.</p>
+        <!-- Seção 1: Lista de Itens no Carrinho -->
+        <section>
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              Itens Selecionados
+            </h3>
+            <button
+              id="clear-cart-btn"
+              type="button"
+              class="text-xs font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400 transition"
+            >
+              Limpar tudo
+            </button>
           </div>
 
-          <div>
-            <label for="customer-address" class="block text-xs font-semibold mb-1">Endereço, bairro e referência *</label>
-            <label class="flex items-center gap-2 mb-2 p-2 rounded-lg bg-horta-creme dark:bg-stone-800 border border-horta-borda dark:border-stone-700 cursor-pointer text-xs">
-              <input id="same-address-checkbox" type="checkbox" class="rounded text-horta-floresta" />
-              <span>Usar o mesmo endereço do último pedido</span>
-            </label>
-            <textarea id="customer-address" rows="2" placeholder="Rua, número, bairro afastado do centro e ponto de referência" autocomplete="street-address"
-              class="w-full px-3 py-2 text-sm rounded-lg bg-horta-creme dark:bg-stone-800 border border-horta-borda dark:border-stone-700 outline-none focus:border-horta-floresta resize-none"></textarea>
-            <p id="error-address" class="hidden text-xs text-rose-600 mt-1">Informe o endereço de entrega.</p>
-          </div>
-
-          <div>
-            <label for="customer-notes" class="block text-xs font-semibold mb-1">Observações (opcional)</label>
-            <input id="customer-notes" type="text" placeholder="Ex: Preferência por sexta à tarde, banana mais verde..."
-              class="w-full px-3 py-2 text-sm rounded-lg bg-horta-creme dark:bg-stone-800 border border-horta-borda dark:border-stone-700 outline-none focus:border-horta-floresta" />
+          <div id="cart-items-container" class="space-y-2.5">
+            <!-- Itens do carrinho renderizados via JS -->
           </div>
         </section>
 
-        <section class="bg-white dark:bg-stone-900 border border-horta-borda dark:border-stone-800 rounded-lg p-3.5 space-y-2">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-horta-muted">Pagamento via Pix</h3>
-          <p class="text-xs text-horta-muted dark:text-stone-300 leading-relaxed">
-            O pagamento é feito via Pix após o envio do pedido no WhatsApp para confirmar a compra dos itens frescos.
-          </p>
-          <div class="flex items-center justify-between gap-2 bg-horta-creme dark:bg-stone-800 px-3 py-2 rounded-lg border border-horta-borda dark:border-stone-700">
-            <div class="min-w-0">
-              <span class="block text-[10px] font-bold uppercase text-horta-muted">Chave (<span id="pix-type-label">Celular</span>)</span>
-              <span id="pix-key-display" class="block text-xs font-mono font-bold truncate">11999999999</span>
+        <!-- Seção 2: Dados de Entrega -->
+        <section id="delivery-form-section" class="space-y-3.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            Dados para Entrega
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="customer-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Seu Nome Completo <span class="text-rose-500">*</span>
+              </label>
+              <input
+                id="customer-name"
+                type="text"
+                placeholder="Ex: Mariana Silva"
+                autocomplete="name"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-brand-500 focus:bg-white dark:focus:bg-slate-800 text-slate-900 dark:text-white outline-none transition"
+              />
+              <p id="error-name" class="hidden text-xs text-rose-500 font-medium mt-1">Por favor, informe seu nome.</p>
             </div>
-            <button id="copy-pix-btn" type="button" class="px-3 py-1.5 rounded-lg bg-horta-floresta text-white text-xs font-semibold flex-shrink-0">
+
+            <div>
+            <label for="customer-address" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Endereço Completo (Rua, Nº, Bairro e Referência) <span class="text-rose-500">*</span>
+            </label>
+
+            <!-- Opção rápida para cliente recorrente -->
+            <label class="flex items-center gap-2 mb-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 cursor-pointer select-none">
+              <input
+                id="same-address-checkbox"
+                type="checkbox"
+                class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 border-slate-300 dark:border-slate-600"
+              />
+              <span class="text-xs font-medium text-slate-700 dark:text-slate-300">
+                Já pedi antes — usar o mesmo endereço do último pedido
+              </span>
+            </label>
+
+            <textarea
+              id="customer-address"
+              rows="2"
+              placeholder="Ex: Rua das Acácias, 142 - Jardim Primavera (Portão verde)"
+              autocomplete="street-address"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-brand-500 focus:bg-white dark:focus:bg-slate-800 text-slate-900 dark:text-white outline-none transition resize-none disabled:opacity-60"
+            ></textarea>
+            <p id="error-address" class="hidden text-xs text-rose-500 font-medium mt-1">Por favor, informe o endereço de entrega.</p>
+          </div>
+
+          <div>
+            <label for="customer-notes" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Observações (Opcional)
+            </label>
+            <input
+              id="customer-notes"
+              type="text"
+              placeholder="Ex: Banana mais verde, deixar na portaria..."
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-brand-500 focus:bg-white dark:focus:bg-slate-800 text-slate-900 dark:text-white outline-none transition"
+            />
+          </div>
+        </section>
+
+        <!-- Seção 3: Regra de Pagamento Antecipado via Pix -->
+        <section class="p-3.5 rounded-2xl bg-brand-50/80 dark:bg-brand-950/40 border border-brand-200/80 dark:border-brand-800/60 space-y-2.5">
+          <div class="flex items-start gap-2.5">
+            <span class="text-lg leading-none mt-0.5">💠</span>
+            <div>
+              <h4 class="text-xs font-bold text-brand-900 dark:text-brand-200">
+                Pagamento Antecipado via Pix
+              </h4>
+              <p class="text-xs text-brand-800/90 dark:text-brand-300/90 mt-0.5 leading-relaxed">
+                Compramos tudo fresquinho sob demanda! Após enviar o pedido no WhatsApp, realize o Pix para confirmar sua reserva.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-brand-200 dark:border-brand-800/70">
+            <div class="min-w-0">
+              <span class="block text-[10px] uppercase font-bold text-slate-400">Chave Pix (<span id="pix-type-label">E-mail / Chave</span>)</span>
+              <span id="pix-key-display" class="block text-xs font-mono font-bold text-slate-800 dark:text-slate-200 truncate">
+                sua-chave-pix@exemplo.com
+              </span>
+            </div>
+            <button
+              id="copy-pix-btn"
+              type="button"
+              class="flex-shrink-0 px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition active:scale-95"
+            >
               Copiar Pix
             </button>
           </div>
         </section>
+
       </div>
 
-      <div class="p-4 border-t border-horta-borda dark:border-stone-800 bg-white dark:bg-stone-900 space-y-2 flex-shrink-0">
+      <!-- Rodapé do Drawer: Resumo Financeiro e Ações -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/95 space-y-2.5 flex-shrink-0">
+        <div class="flex items-center justify-between text-sm">
+          <span class="font-medium text-slate-600 dark:text-slate-400">Entrega na região</span>
+          <span class="font-bold text-brand-600 dark:text-brand-400">Grátis</span>
+        </div>
         <div class="flex items-center justify-between">
-          <span class="text-sm font-semibold text-horta-muted">Total do pedido</span>
-          <span id="modal-total-price" class="text-lg font-bold text-horta-floresta dark:text-horta-salvia">R$ 0,00</span>
+          <span class="text-base font-bold text-slate-800 dark:text-slate-200">Total a Pagar</span>
+          <span id="modal-total-price" class="text-xl font-extrabold text-slate-900 dark:text-white">R$ 0,00</span>
         </div>
 
-        <button id="send-whatsapp-btn" type="button"
-          class="w-full py-3 px-4 rounded-lg bg-horta-floresta hover:bg-horta-florestaEscura disabled:bg-stone-300 dark:disabled:bg-stone-800 disabled:text-stone-500 text-white font-semibold text-sm transition">
-          Finalizar pedido no WhatsApp
-        </button>
+        <div class="pt-1 space-y-2">
+          <!-- Botão Principal: Abrir WhatsApp -->
+          <button
+            id="send-whatsapp-btn"
+            type="button"
+            class="w-full py-3.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500 text-white font-extrabold text-sm shadow-lg shadow-brand-600/20 disabled:shadow-none flex items-center justify-center gap-2 transition active:scale-[0.98]"
+          >
+            <!-- Ícone WhatsApp SVG -->
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+            </svg>
+            <span>Enviar Pedido no WhatsApp</span>
+          </button>
 
-        <button id="copy-order-text-btn" type="button"
-          class="w-full py-2 px-4 rounded-lg bg-horta-creme dark:bg-stone-800 border border-horta-borda dark:border-stone-700 text-xs font-semibold transition">
-          Copiar resumo do pedido
-        </button>
+          <!-- Botão Secundário: Copiar Texto do Pedido -->
+          <button
+            id="copy-order-text-btn"
+            type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.99]"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+            </svg>
+            <span>Copiar resumo do pedido (manual)</span>
+          </button>
+        </div>
       </div>
+
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" role="status" aria-live="polite" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 -translate-y-3">
-    <div class="bg-horta-grafite dark:bg-white text-white dark:text-horta-grafite px-4 py-2 rounded-lg text-xs font-semibold shadow-lg">
-      <span id="toast-message">Pronto!</span>
+  <!-- ================= TOAST DE FEEDBACK (SUBSTITUI ALERT) ================= -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-3"
+  >
+    <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 border border-slate-700 dark:border-slate-200">
+      <span id="toast-icon">✅</span>
+      <span id="toast-message">Mensagem copiada!</span>
     </div>
   </div>
 
+  <!-- ================= LÓGICA DA APLICAÇÃO ================= -->
   <script>
     "use strict";
 
@@ -400,676 +475,291 @@
       tipoChavePix: "Celular",
       nomeRecebedorPix: "Horta na Porta Hortifruti",
       pedidoMinimo: 35.00,
-      diaCorte: "Quarta-feira",
-      diaEntrega: "Sexta e sábado",
+      diaCorte: "Quinta 18h",
+      diaEntrega: "Sexta manhã",
       supabaseUrl: "https://liijvseetuztfpbqzeke.supabase.co",
       supabasePublishableKey: "sb_publishable_7iHpQ8abUhOPUvNb3GNv7g_gdK9g8ME"
     };
 
-    const CESTAS_SEMANA = [
-      {
-        id: "cesta-essencial",
-        nome: "Cesta Essencial",
-        tag: "Dia a dia",
-        descricao: "Base equilibrada de frutas, legumes e verduras para a semana.",
-        preco: 54.00,
-        itensPadrao: ["Batata inglesa (1kg)", "Tomate (500g)", "Cenoura (500g)", "Banana nanica (1 dúzia)", "Alface crespa (1 un)", "Cheiro-verde (1 maço)"]
-      },
-      {
-        id: "cesta-familia",
-        nome: "Cesta Família",
-        tag: "Maior variedade",
-        descricao: "Mais quantidade e variedade para casas com maior consumo semanal.",
-        preco: 88.00,
-        itensPadrao: ["Batata (2kg)", "Tomate (1kg)", "Cebola (1kg)", "Cenoura (1kg)", "Banana (1,5 dúzia)", "Laranja (2kg)", "Alface e couve (2 maços)", "Temperos frescos"]
-      },
-      {
-        id: "cesta-frutas",
-        nome: "Cesta de Frutas",
-        tag: "Seleção da semana",
-        descricao: "Frutas frescas selecionadas para café da manhã, lanches e sobremesas.",
-        preco: 46.00,
-        itensPadrao: ["Banana nanica", "Maçã gala", "Mamão formosa", "Laranja pera", "Limão taiti"]
-      },
-      {
-        id: "cesta-verde",
-        nome: "Cesta Verde",
-        tag: "Verduras e legumes",
-        descricao: "Folhosas, legumes e temperos para refeições leves e nutritivas.",
-        preco: 44.00,
-        itensPadrao: ["Alface crespa", "Couve manteiga", "Rúcula", "Abobrinha", "Chuchu", "Salsinha e cebolinha"]
-      }
-    ];
-
     const STORAGE_KEYS = {
-      CART: "horta_na_porta_cart_v2",
+      CART: "horta_na_porta_cart_v1",
       CUSTOMER: "horta_na_porta_customer_v1",
       THEME: "horta_na_porta_theme_v1"
     };
 
-    const CATEGORIAS = ["Todos", "Frutas", "Verduras", "Legumes", "Temperos"];
-
     const state = {
-      products: [],
-      cart: {}, // { [id]: { id, nome, unidade, preco, categoria, imagem, qty, customItens? } }
-      selectedCategory: "Todos",
-      searchQuery: "",
-      catalogSource: "loading",
-      isLoadingCatalog: false,
-      activeBasket: null,
-      customer: { name: "", address: "", sameAddress: false, notes: "" }
+      products: [], cart: {}, selectedCategory: "Todos",
+      searchQuery: "", catalogSource: "loading", isLoadingCatalog: false,
+      customer: {name:"",address:"",sameAddress:false,notes:""}
     };
-
+    const CATEGORIAS = ["Todos", "Legumes", "Verduras", "Frutas"];
     let toastTimer = null;
 
     function normalizeCategory(value) {
       const raw = String(value || "Outros").trim();
-      const n = raw.toLocaleLowerCase("pt-BR");
-      if (n.includes("fruta")) return "Frutas";
-      if (n.includes("verdura")) return "Verduras";
-      if (n.includes("legume")) return "Legumes";
-      if (n.includes("tempero") || n.includes("cheiro")) return "Temperos";
-      return raw;
+      const normalized = raw.toLocaleLowerCase("pt-BR");
+      if (normalized.includes("fruta")) return "Frutas";
+      if (normalized.includes("verdura")) return "Verduras";
+      if (normalized.includes("legume")) return "Legumes";
+      return raw || "Outros";
     }
 
     function mapSupabaseProduct(row) {
+      const price = Number(row.price);
       return {
         id: String(row.id),
         nome: String(row.name || "").trim(),
         categoria: normalizeCategory(row.category),
         unidade: String(row.unit || "Unidade").trim(),
-        preco: Number(row.price),
+        preco: price,
         disponivel: row.available === true,
         imagem: String(row.image_url || "").trim(),
-        descricao: String(row.description || "").trim()
+        descricao: String(row.description || "").trim(),
+        estoque: row.stock_quantity == null ? null : Number(row.stock_quantity)
       };
     }
 
-    function formatBRL(v) {
-      return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-    }
-
-    function escapeHtml(v) {
-      return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      const txt = document.getElementById("toast-message");
-      if (!el || !txt) return;
-      txt.textContent = msg;
-      el.classList.remove("opacity-0", "-translate-y-3");
-      el.classList.add("opacity-100", "translate-y-0");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.add("opacity-0", "-translate-y-3");
-        el.classList.remove("opacity-100", "translate-y-0");
-      }, 2400);
-    }
-
-    async function copyText(text, okMsg) {
-      try { await navigator.clipboard.writeText(text); showToast(okMsg); }
-      catch {
-        const ta = document.createElement("textarea");
-        ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
-        showToast(okMsg);
-      }
-    }
-
-    function setSyncStatus(type, text) {
+    function setSyncStatus(status, message) {
       const badge = document.getElementById("catalog-sync-badge");
-      if (badge) badge.textContent = text;
+      if (!badge) return;
+      badge.textContent = message;
+      const styles = {
+        loading: "bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-700",
+        connected: "bg-white/90 dark:bg-slate-900/90 text-brand-700 dark:text-brand-300 border-brand-300/70 dark:border-brand-700",
+        empty: "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700",
+        error: "bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200 border-rose-200 dark:border-rose-700"
+      };
+      badge.className = "flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border " + (styles[status] || styles.empty);
     }
 
-    async function fetchCatalogFromSupabase(manual = false) {
+    async function fetchCatalogFromSupabase(manualRefresh=false) {
       if (state.isLoadingCatalog) return;
       state.isLoadingCatalog = true;
       const icon = document.getElementById("sync-icon");
       if (icon) icon.classList.add("animate-spin");
       setSyncStatus("loading", "Atualizando...");
-
       try {
         const baseUrl = CONFIG_LOJA.supabaseUrl.replace(/\/+$/, "");
         const url = new URL(`${baseUrl}/rest/v1/products`);
-        url.searchParams.set("select", "id,name,description,price,category,unit,available,image_url");
+        url.searchParams.set("select", "id,name,description,price,category,unit,available,image_url,stock_quantity");
         url.searchParams.set("available", "eq.true");
         url.searchParams.set("order", "name.asc");
 
-        const res = await fetch(url.toString(), {
-          headers: { "apikey": CONFIG_LOJA.supabasePublishableKey, "Accept": "application/json" },
+        const response = await fetch(url.toString(), {
+          method: "GET",
+          headers: {
+            "apikey": CONFIG_LOJA.supabasePublishableKey,
+            "Accept": "application/json"
+          },
           cache: "no-store"
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const rows = await res.json();
-        state.products = (Array.isArray(rows) ? rows : [])
-          .map(mapSupabaseProduct)
-          .filter(p => p.nome && Number.isFinite(p.preco) && p.preco >= 0 && p.disponivel);
+        if (!response.ok) {
+          let detail = "";
+          try { detail = (await response.json()).message || ""; } catch {}
+          throw new Error(`Supabase respondeu HTTP ${response.status}${detail ? `: ${detail}` : ""}`);
+        }
 
+        const rows = await response.json();
+        if (!Array.isArray(rows)) throw new Error("A resposta do Supabase não está no formato esperado.");
+        const products = rows.map(mapSupabaseProduct).filter(p =>
+          p.nome && Number.isFinite(p.preco) && p.preco >= 0 && p.disponivel
+        );
+
+        state.products = products;
         state.catalogSource = "supabase";
-        setSyncStatus("ok", state.products.length ? "Catálogo ativo" : "Sem itens");
-        if (manual) showToast(state.products.length ? "Catálogo atualizado." : "Nenhum produto disponível agora.");
-      } catch (err) {
-        console.error(err);
+        setSyncStatus(products.length ? "connected" : "empty", products.length ? "Supabase conectado ✓" : "Sem produtos disponíveis");
+        if (manualRefresh) showToast(products.length ? "Catálogo atualizado!" : "Nenhum produto disponível no momento.", products.length ? "✅" : "ℹ️");
+      } catch (error) {
+        console.error("Falha ao carregar produtos do Supabase:", error);
         state.products = [];
         state.catalogSource = "error";
-        setSyncStatus("err", "Sem conexão");
-        if (manual) showToast("Não foi possível atualizar o catálogo.");
+        setSyncStatus("error", "Falha na conexão");
+        if (manualRefresh) showToast("Não foi possível carregar o catálogo. Verifique a conexão.", "⚠️");
       } finally {
         state.isLoadingCatalog = false;
         if (icon) icon.classList.remove("animate-spin");
-        syncCartPricesWithCatalog();
-        renderAll();
+        sanitizeCartWithCatalog(); renderCategoryTabs(); renderProducts(); renderFooter(); renderModalCart();
       }
     }
 
-    function loadStorage() {
+    function formatBRL(value) { return Number(value || 0).toLocaleString("pt-BR", {style:"currency",currency:"BRL"}); }
+    function showToast(message, icon="✅") {
+      const el = document.getElementById("toast"), msg = document.getElementById("toast-message"), ico = document.getElementById("toast-icon");
+      if (!el || !msg || !ico) return;
+      msg.textContent = message; ico.textContent = icon;
+      el.classList.remove("opacity-0", "-translate-y-3"); el.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.classList.add("opacity-0", "-translate-y-3"); el.classList.remove("opacity-100", "translate-y-0"); }, 2600);
+    }
+    async function copyTextToClipboard(text, successMessage="Texto copiado!") {
+      try { await navigator.clipboard.writeText(text); showToast(successMessage); }
+      catch { const area=document.createElement("textarea"); area.value=text; document.body.appendChild(area); area.select(); document.execCommand("copy"); area.remove(); showToast(successMessage); }
+    }
+    function loadFromStorage() {
       try {
-        const savedCart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART) || "{}");
-        if (savedCart && typeof savedCart === "object") state.cart = savedCart;
-        const savedCustomer = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOMER) || "{}");
-        state.customer = { ...state.customer, ...savedCustomer };
-      } catch {}
+        const cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART) || "{}");
+        Object.entries(cart).forEach(([id, qty]) => { const n=Number(qty); if (Number.isFinite(n) && n>0) state.cart[String(id)]=Math.floor(n); });
+        const customer = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOMER) || "{}");
+        state.customer = {...state.customer, ...customer};
+      } catch (e) { console.warn("Não foi possível recuperar dados locais:", e); }
     }
-
-    function saveCart() {
-      try { localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(state.cart)); } catch {}
+    function saveCartToStorage() { try { localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(state.cart)); } catch(e) { console.warn(e); } }
+    function saveCustomerToStorage() { try { localStorage.setItem(STORAGE_KEYS.CUSTOMER, JSON.stringify(state.customer)); } catch(e) { console.warn(e); } }
+    function initTheme() {
+      let theme="light"; try { theme=localStorage.getItem(STORAGE_KEYS.THEME) || "light"; } catch {}
+      document.documentElement.classList.toggle("dark", theme === "dark");
     }
-
-    function saveCustomer() {
-      try { localStorage.setItem(STORAGE_KEYS.CUSTOMER, JSON.stringify(state.customer)); } catch {}
+    function toggleTheme() {
+      const dark=!document.documentElement.classList.contains("dark");
+      document.documentElement.classList.toggle("dark", dark);
+      try { localStorage.setItem(STORAGE_KEYS.THEME, dark ? "dark" : "light"); } catch {}
     }
-
-    function syncCartPricesWithCatalog() {
-      let changed = false;
-      Object.entries(state.cart).forEach(([key, entry]) => {
-        if (!entry || entry.qty <= 0) { delete state.cart[key]; changed = true; return; }
-        if (!entry.isBasket) {
-          const prod = state.products.find(p => String(p.id) === String(entry.id));
-          if (state.catalogSource === "supabase" && !prod) {
-            delete state.cart[key];
-            changed = true;
-          } else if (prod) {
-            entry.preco = prod.preco;
-            entry.nome = prod.nome;
-            entry.unidade = prod.unidade;
-            entry.imagem = prod.imagem;
-          }
-        }
-      });
-      if (changed) saveCart();
-    }
-
-    function addProductToCart(product, delta = 1) {
-      const key = `prod_${product.id}`;
-      const current = state.cart[key] || {
-        key,
-        id: product.id,
-        nome: product.nome,
-        unidade: product.unidade,
-        preco: product.preco,
-        imagem: product.imagem,
-        isBasket: false,
-        qty: 0
-      };
-      const nextQty = Math.max(0, current.qty + delta);
-      if (nextQty === 0) delete state.cart[key];
-      else state.cart[key] = { ...current, qty: nextQty };
-      saveCart();
-      renderFooter();
-      renderProducts();
-      renderModalCart();
-    }
-
-    function addBasketToCart(basket, customItens = null) {
-      const isCustom = Array.isArray(customItens) && customItens.length > 0;
-      const key = isCustom ? `basket_${basket.id}_${Date.now()}` : `basket_${basket.id}`;
-      const existing = !isCustom && state.cart[key];
-      state.cart[key] = {
-        key,
-        id: basket.id,
-        nome: isCustom ? `${basket.nome} (personalizada)` : basket.nome,
-        unidade: "Cesta",
-        preco: basket.preco,
-        isBasket: true,
-        customItens: isCustom ? customItens : basket.itensPadrao,
-        qty: (existing ? existing.qty : 0) + 1
-      };
-      saveCart();
-      renderFooter();
-      renderModalCart();
-      showToast(`${basket.nome} adicionada ao carrinho.`);
-    }
-
-    function updateCartKeyQty(key, delta) {
-      const item = state.cart[key];
-      if (!item) return;
-      const next = item.qty + delta;
-      if (next <= 0) delete state.cart[key];
-      else item.qty = next;
-      saveCart();
-      renderFooter();
-      renderProducts();
-      renderModalCart();
-    }
-
     function getCartSummary() {
-      let totalItems = 0, totalPrice = 0;
-      const itemsList = Object.values(state.cart).filter(i => i && i.qty > 0).map(item => {
-        const subtotal = Number(item.preco) * Number(item.qty);
-        totalItems += Number(item.qty);
-        totalPrice += subtotal;
-        return { ...item, subtotal };
+      let totalItems=0,totalPrice=0; const itemsList=[];
+      Object.entries(state.cart).forEach(([id,qty]) => {
+        const p=state.products.find(x=>String(x.id)===String(id));
+        if (!p || !p.disponivel || qty<=0) return;
+        const subtotal=p.preco*qty; totalItems+=qty; totalPrice+=subtotal; itemsList.push({...p,qty,subtotal});
       });
-      const missingForMin = Math.max(0, CONFIG_LOJA.pedidoMinimo - totalPrice);
-      const progressPercent = Math.min(100, Math.round((totalPrice / CONFIG_LOJA.pedidoMinimo) * 100));
-      return { itemsList, totalItems, totalPrice, missingForMin, reachedMin: totalPrice >= CONFIG_LOJA.pedidoMinimo, progressPercent };
+      const missingForMin=Math.max(0,CONFIG_LOJA.pedidoMinimo-totalPrice);
+      return {itemsList,totalItems,totalPrice,missingForMin,reachedMin:totalPrice>=CONFIG_LOJA.pedidoMinimo,progressPercent:Math.min(100,Math.round(totalPrice/CONFIG_LOJA.pedidoMinimo*100))};
     }
-
-    function renderBaskets() {
-      const wrap = document.getElementById("baskets-list");
-      if (!wrap) return;
-      wrap.innerHTML = CESTAS_SEMANA.map(b => `
-        <article class="min-w-[235px] w-[72%] flex-shrink-0 snap-start bg-white dark:bg-stone-800/70 border border-horta-borda dark:border-stone-700 rounded-lg p-3.5 flex flex-col justify-between">
-          <div>
-            <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-horta-areia dark:bg-stone-800 text-horta-floresta dark:text-horta-salvia mb-2">
-              ${escapeHtml(b.tag)}
-            </span>
-            <h3 class="font-display text-base font-semibold text-horta-grafite dark:text-white">${escapeHtml(b.nome)}</h3>
-            <p class="text-xs text-horta-muted dark:text-stone-300 mt-1 leading-relaxed">${escapeHtml(b.descricao)}</p>
-          </div>
-          <div class="mt-3 pt-2.5 border-t border-horta-borda/70 dark:border-stone-700">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs text-horta-muted">Valor</span>
-              <strong class="text-sm font-bold text-horta-floresta dark:text-horta-salvia">${formatBRL(b.preco)}</strong>
-            </div>
-            <div class="flex gap-1.5">
-              <button type="button" data-basket-add="${escapeHtml(b.id)}"
-                class="flex-1 py-2 px-2.5 rounded-lg bg-horta-floresta hover:bg-horta-florestaEscura text-white text-xs font-semibold transition">
-                Adicionar
-              </button>
-              <button type="button" data-basket-custom="${escapeHtml(b.id)}"
-                class="py-2 px-2.5 rounded-lg bg-horta-creme dark:bg-stone-900 border border-horta-borda dark:border-stone-700 text-horta-grafite dark:text-stone-200 text-xs font-semibold hover:bg-horta-areia transition">
-                Itens
-              </button>
-            </div>
-          </div>
-        </article>
-      `).join("");
-
-      wrap.querySelectorAll("[data-basket-add]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const b = CESTAS_SEMANA.find(x => x.id === btn.dataset.basketAdd);
-          if (b) addBasketToCart(b);
-        });
-      });
-
-      wrap.querySelectorAll("[data-basket-custom]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const b = CESTAS_SEMANA.find(x => x.id === btn.dataset.basketCustom);
-          if (b) openBasketModal(b);
-        });
-      });
+    function sanitizeCartWithCatalog() {
+      let changed=false; Object.keys(state.cart).forEach(id=>{ if(!state.products.some(p=>String(p.id)===String(id)&&p.disponivel)){delete state.cart[id];changed=true;} });
+      if(changed) saveCartToStorage();
     }
-
-    function openBasketModal(basket) {
-      state.activeBasket = basket;
-      document.getElementById("basket-modal-title").textContent = basket.nome;
-      document.getElementById("basket-modal-subtitle").textContent = "Marque os itens desejados ou mantenha a seleção padrão";
-      document.getElementById("basket-modal-price").textContent = formatBRL(basket.preco);
-      document.getElementById("basket-modal-items").innerHTML = basket.itensPadrao.map((item, idx) => `
-        <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-white dark:bg-stone-800 border border-horta-borda dark:border-stone-700 cursor-pointer">
-          <input type="checkbox" checked value="${escapeHtml(item)}" id="b-item-${idx}" class="rounded text-horta-floresta" />
-          <span class="text-xs font-medium text-horta-grafite dark:text-stone-100">${escapeHtml(item)}</span>
-        </label>
-      `).join("");
-      const m = document.getElementById("basket-modal");
-      m.classList.remove("hidden"); m.classList.add("flex");
-      document.body.classList.add("overflow-hidden");
+    function updateItemQuantity(productId,delta) {
+      const id=String(productId), next=Math.max(0,(state.cart[id]||0)+delta);
+      if(next===0) delete state.cart[id]; else state.cart[id]=next;
+      saveCartToStorage(); renderProducts(); renderFooter(); renderModalCart();
     }
-
-    function closeBasketModal() {
-      const m = document.getElementById("basket-modal");
-      m.classList.add("hidden"); m.classList.remove("flex");
-      document.body.classList.remove("overflow-hidden");
-      state.activeBasket = null;
+    function getProductPlaceholderSvg() { return '<span class="text-3xl" aria-hidden="true">🥬</span>'; }
+    function getEmoji(product) {
+      const n=product.nome.toLowerCase();
+      const pairs=[["batata","🥔"],["cebola","🧅"],["tomate","🍅"],["alho","🧄"],["cenoura","🥕"],["alface","🥬"],["couve","🥬"],["cheiro","🌿"],["banana","🍌"],["maçã","🍎"],["maca","🍎"],["mamão","🍈"],["mamao","🍈"],["laranja","🍊"],["limão","🍋"],["limao","🍋"],["abacate","🥑"],["uva","🍇"],["morango","🍓"],["abacaxi","🍍"],["melancia","🍉"]];
+      return (pairs.find(([k])=>n.includes(k))||[])[1] || (product.categoria==="Frutas"?"🍎":product.categoria==="Verduras"?"🥬":"🥕");
     }
-
     function renderCategoryTabs() {
-      const nav = document.getElementById("category-tabs");
-      if (!nav) return;
-      const cats = [...CATEGORIAS];
-      state.products.forEach(p => { if (p.categoria && !cats.includes(p.categoria)) cats.push(p.categoria); });
-
-      nav.innerHTML = cats.map(cat => {
-        const active = state.selectedCategory === cat;
-        return `<button type="button" data-cat="${escapeHtml(cat)}" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap border transition ${
-          active
-            ? "bg-horta-floresta text-white border-horta-floresta"
-            : "bg-white dark:bg-stone-800 text-horta-grafite dark:text-stone-300 border-horta-borda dark:border-stone-700 hover:bg-horta-areia"
-        }">${escapeHtml(cat)}</button>`;
-      }).join("");
-
-      nav.querySelectorAll("button").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.selectedCategory = btn.dataset.cat;
-          renderCategoryTabs();
-          renderProducts();
-        });
-      });
+      const container=document.getElementById("category-tabs"); if(!container)return;
+      const cats=[...CATEGORIAS];
+      [...new Set(state.products.map(p=>p.categoria))].forEach(c=>{if(c&&!cats.includes(c))cats.push(c);});
+      container.innerHTML=cats.map(cat=>`<button type="button" data-category="${escapeHtml(cat)}" class="category-tab px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${state.selectedCategory===cat?"bg-brand-600 text-white":"bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300"}">${escapeHtml(cat)}</button>`).join("");
+      container.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{state.selectedCategory=btn.dataset.category;renderCategoryTabs();renderProducts();}));
     }
-
+    function escapeHtml(value) { return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
     function renderProducts() {
-      const list = document.getElementById("product-list");
-      const empty = document.getElementById("empty-state");
-      if (!list || !empty) return;
-
-      const q = state.searchQuery.toLocaleLowerCase("pt-BR").trim();
-      const filtered = state.products.filter(p =>
-        p.disponivel &&
-        (state.selectedCategory === "Todos" || p.categoria === state.selectedCategory) &&
-        (!q || `${p.nome} ${p.unidade} ${p.categoria} ${p.descricao}`.toLocaleLowerCase("pt-BR").includes(q))
-      );
-
-      document.getElementById("catalog-heading").textContent =
-        state.selectedCategory === "Todos" ? "Produtos da semana" : state.selectedCategory;
-      document.getElementById("items-count-label").textContent =
-        `${filtered.length} ${filtered.length === 1 ? "item" : "itens"}`;
-
-      if (!filtered.length) {
-        list.innerHTML = "";
+      const list=document.getElementById("product-list"), empty=document.getElementById("empty-state"); if(!list||!empty)return;
+      const q=state.searchQuery.toLocaleLowerCase("pt-BR");
+      const products=state.products.filter(p=>p.disponivel&&(state.selectedCategory==="Todos"||p.categoria===state.selectedCategory)&&(`${p.nome} ${p.unidade} ${p.categoria}`).toLocaleLowerCase("pt-BR").includes(q));
+      document.getElementById("catalog-heading").textContent=state.selectedCategory==="Todos"?"Catálogo da Semana":state.selectedCategory;
+      document.getElementById("items-count-label").textContent=`${products.length} ${products.length===1?"item":"itens"}`;
+      if(!products.length){
+        list.innerHTML="";
         empty.classList.remove("hidden");
-        const h3 = empty.querySelector("h3");
-        const p = empty.querySelector("p");
-        const btn = document.getElementById("reset-filters-btn");
+        const heading = empty.querySelector("h3");
+        const description = empty.querySelector("p");
+        const resetButton = document.getElementById("reset-filters-btn");
         if (state.catalogSource === "error") {
-          h3.textContent = "Não foi possível carregar os produtos";
-          p.textContent = "Verifique sua conexão e tente atualizar novamente.";
-          btn.textContent = "Tentar novamente";
-          btn.classList.remove("hidden");
+          heading.textContent = "Não foi possível carregar o catálogo";
+          description.textContent = "Verifique sua conexão ou tente atualizar os produtos novamente.";
+          if (resetButton) resetButton.textContent = "Tentar novamente";
         } else if (state.catalogSource === "supabase" && state.products.length === 0) {
-          h3.textContent = "Nenhum produto disponível na semana";
-          p.textContent = "Os itens da próxima semana serão publicados em breve.";
-          btn.classList.add("hidden");
+          heading.textContent = "Nenhum produto disponível";
+          description.textContent = "Volte mais tarde para conferir os produtos disponíveis.";
+          if (resetButton) resetButton.classList.add("hidden");
         } else {
-          h3.textContent = "Nenhum item encontrado";
-          p.textContent = "Tente outro termo ou volte para Todos.";
-          btn.textContent = "Mostrar todos os itens";
-          btn.classList.remove("hidden");
+          heading.textContent = "Nenhum item encontrado";
+          description.textContent = "Tente buscar por outro nome ou volte para a aba Todos.";
+          if (resetButton) { resetButton.textContent = "Mostrar todos os itens"; resetButton.classList.remove("hidden"); }
         }
         return;
       }
-
       empty.classList.add("hidden");
-      list.innerHTML = filtered.map(p => {
-        const cartItem = state.cart[`prod_${p.id}`];
-        const qty = cartItem ? cartItem.qty : 0;
-        const imgHtml = p.imagem
-          ? `<img src="${escapeHtml(p.imagem)}" alt="${escapeHtml(p.nome)}" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\\'text-xs text-horta-muted\\'>Sem foto</span>'">`
-          : `<span class="text-xs font-medium text-horta-muted">${escapeHtml(p.categoria)}</span>`;
-
-        return `
-          <article class="bg-white dark:bg-stone-800/70 border ${qty ? "border-horta-floresta dark:border-horta-salvia" : "border-horta-borda dark:border-stone-700"} rounded-lg p-2.5 flex flex-col justify-between">
-            <div>
-              <div class="w-full aspect-[4/3] rounded-md bg-horta-areia dark:bg-stone-900 border border-horta-borda/60 dark:border-stone-700 overflow-hidden flex items-center justify-center mb-2">
-                ${imgHtml}
-              </div>
-              <div class="flex items-center justify-between gap-1 text-[10px] font-semibold text-horta-muted dark:text-stone-400">
-                <span>${escapeHtml(p.categoria)}</span>
-                <span class="text-horta-floresta dark:text-horta-salvia">Disponível</span>
-              </div>
-              <h3 class="text-xs font-bold text-horta-grafite dark:text-white mt-0.5 line-clamp-2 leading-snug">${escapeHtml(p.nome)}</h3>
-              <p class="text-[11px] text-horta-muted dark:text-stone-400">${escapeHtml(p.unidade)}</p>
-            </div>
-
-            <div class="mt-2.5 pt-2 border-t border-horta-borda/60 dark:border-stone-700">
-              <p class="text-sm font-bold text-horta-floresta dark:text-horta-salvia mb-1.5">${formatBRL(p.preco)}</p>
-              ${qty === 0
-                ? `<button type="button" data-prod-id="${escapeHtml(p.id)}" data-delta="1"
-                    class="w-full py-2 rounded-lg bg-horta-creme dark:bg-stone-900 hover:bg-horta-areia border border-horta-floresta/40 text-horta-floresta dark:text-horta-salvia text-xs font-semibold transition">
-                    + Adicionar
-                  </button>`
-                : `<div class="flex items-center justify-between bg-horta-creme dark:bg-stone-900 border border-horta-borda dark:border-stone-700 rounded-lg p-0.5">
-                    <button type="button" data-prod-id="${escapeHtml(p.id)}" data-delta="-1" class="w-8 h-7 font-bold text-sm">−</button>
-                    <span class="text-xs font-bold">${qty}</span>
-                    <button type="button" data-prod-id="${escapeHtml(p.id)}" data-delta="1" class="w-8 h-7 rounded bg-horta-floresta text-white font-bold text-sm">+</button>
-                  </div>`
-              }
-            </div>
-          </article>
-        `;
+      const resetButton = document.getElementById("reset-filters-btn");
+      if (resetButton) resetButton.classList.remove("hidden");
+      list.innerHTML=products.map(p=>{
+        const qty=state.cart[String(p.id)]||0;
+        const media=p.imagem?`<img src="${escapeHtml(p.imagem)}" alt="${escapeHtml(p.nome)}" loading="lazy" class="w-full h-full object-cover" onerror="this.replaceWith(document.createTextNode('${getEmoji(p)}'))">`:`<span class="text-3xl">${getEmoji(p)}</span>`;
+        return `<article class="p-3 rounded-2xl border ${qty?"border-brand-500/80 bg-brand-50/20 dark:bg-brand-950/20":"border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900"} flex items-center justify-between gap-3"><div class="flex items-center gap-3 min-w-0"><div class="w-14 h-14 rounded-2xl bg-brand-50 dark:bg-brand-950/60 border border-brand-100 dark:border-brand-900/50 flex items-center justify-center flex-shrink-0 overflow-hidden">${media}</div><div class="min-w-0"><span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${escapeHtml(p.categoria)}</span><h3 class="text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(p.nome)}</h3><p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(p.unidade)}</p><p class="text-sm font-extrabold text-brand-700 dark:text-brand-400 mt-0.5">${formatBRL(p.preco)}</p></div></div><div class="flex-shrink-0">${qty===0?`<button type="button" data-id="${escapeHtml(p.id)}" data-delta="1" class="px-3 py-2 rounded-xl bg-brand-50 dark:bg-brand-950/80 border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300 font-bold text-xs">+ Adicionar</button>`:`<div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1"><button type="button" data-id="${escapeHtml(p.id)}" data-delta="-1" class="w-8 h-8 font-bold">−</button><span class="w-7 text-center text-sm font-bold">${qty}</span><button type="button" data-id="${escapeHtml(p.id)}" data-delta="1" class="w-8 h-8 rounded-lg bg-brand-600 text-white font-bold">+</button></div>`}</div></article>`;
       }).join("");
-
-      list.querySelectorAll("button[data-prod-id]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const prod = state.products.find(x => String(x.id) === String(btn.dataset.prodId));
-          if (prod) addProductToCart(prod, Number(btn.dataset.delta));
-        });
-      });
+      list.querySelectorAll("button[data-id]").forEach(b=>b.addEventListener("click",()=>updateItemQuantity(b.dataset.id,Number(b.dataset.delta))));
     }
-
     function renderFooter() {
-      const s = getCartSummary();
-      document.getElementById("footer-badge-qty").textContent = `${s.totalItems} ${s.totalItems === 1 ? "item" : "itens"}`;
-      document.getElementById("nav-cart-count").textContent = String(s.totalItems);
-      document.getElementById("footer-total-price").textContent = formatBRL(s.totalPrice);
-      document.getElementById("min-order-percent").textContent = `${s.progressPercent}%`;
-      document.getElementById("min-order-progress").style.width = `${s.progressPercent}%`;
-      document.getElementById("min-order-status").textContent = s.reachedMin
-        ? `Pedido mínimo (${formatBRL(CONFIG_LOJA.pedidoMinimo)}) atingido`
-        : `Faltam ${formatBRL(s.missingForMin)} para o pedido mínimo (${formatBRL(CONFIG_LOJA.pedidoMinimo)})`;
-
-      const btn = document.getElementById("open-cart-btn");
-      btn.className = s.totalItems > 0
-        ? "px-4 py-2.5 rounded-lg font-semibold text-xs flex items-center gap-1.5 transition active:scale-95 bg-horta-floresta hover:bg-horta-florestaEscura text-white"
-        : "px-4 py-2.5 rounded-lg font-semibold text-xs flex items-center gap-1.5 transition active:scale-95 bg-horta-areia dark:bg-stone-800 text-horta-muted dark:text-stone-400";
+      const s=getCartSummary();
+      document.getElementById("footer-badge-qty").textContent=`${s.totalItems} ${s.totalItems===1?"item":"itens"}`;
+      document.getElementById("footer-total-price").textContent=formatBRL(s.totalPrice);
+      document.getElementById("min-order-percent").textContent=`${s.progressPercent}%`;
+      document.getElementById("min-order-progress").style.width=`${s.progressPercent}%`;
+      document.getElementById("min-order-status").textContent=s.reachedMin?"Pedido mínimo atingido!":"Faltam "+formatBRL(s.missingForMin)+" para o pedido mínimo";
+      const btn=document.getElementById("open-cart-btn"); btn.className="px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-2 transition active:scale-95 "+(s.totalItems?"bg-brand-600 text-white":"bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400");
     }
-
     function renderModalCart() {
-      const s = getCartSummary();
-      const container = document.getElementById("cart-items-container");
-      document.getElementById("modal-total-price").textContent = formatBRL(s.totalPrice);
-
-      const warn = document.getElementById("modal-min-warning");
-      const warnText = document.getElementById("modal-min-warning-text");
-      const sendBtn = document.getElementById("send-whatsapp-btn");
-
-      warn.classList.toggle("hidden", s.reachedMin || s.totalItems === 0);
-      warnText.textContent = `O pedido mínimo é ${formatBRL(CONFIG_LOJA.pedidoMinimo)}. Adicione mais ${formatBRL(s.missingForMin)} para enviar.`;
-      sendBtn.disabled = !s.reachedMin || s.totalItems === 0;
-
-      if (!s.itemsList.length) {
-        container.innerHTML = '<p class="text-xs text-horta-muted py-4 text-center">Seu carrinho está vazio.</p>';
-        return;
-      }
-
-      container.innerHTML = s.itemsList.map(item => `
-        <div class="flex items-start justify-between gap-2 py-2 border-b last:border-b-0 border-horta-borda/60 dark:border-stone-800">
-          <div class="min-w-0">
-            <p class="text-xs font-bold text-horta-grafite dark:text-white truncate">${escapeHtml(item.nome)}</p>
-            <p class="text-[11px] text-horta-muted">${item.qty}x ${formatBRL(item.preco)} • <strong>${formatBRL(item.subtotal)}</strong></p>
-            ${item.isBasket && Array.isArray(item.customItens) && item.customItens.length
-              ? `<p class="text-[10px] text-horta-muted mt-0.5">Itens: ${escapeHtml(item.customItens.join(", "))}</p>`
-              : ""}
-          </div>
-          <div class="flex items-center gap-1 flex-shrink-0">
-            <button type="button" data-cart-key="${escapeHtml(item.key)}" data-delta="-1" class="w-7 h-7 rounded bg-horta-creme dark:bg-stone-800 border border-horta-borda dark:border-stone-700 font-bold text-xs">−</button>
-            <span class="w-5 text-center text-xs font-bold">${item.qty}</span>
-            <button type="button" data-cart-key="${escapeHtml(item.key)}" data-delta="1" class="w-7 h-7 rounded bg-horta-floresta text-white font-bold text-xs">+</button>
-          </div>
-        </div>
-      `).join("");
-
-      container.querySelectorAll("button[data-cart-key]").forEach(btn => {
-        btn.addEventListener("click", () => updateCartKeyQty(btn.dataset.cartKey, Number(btn.dataset.delta)));
-      });
+      const s=getCartSummary(), container=document.getElementById("cart-items-container");
+      document.getElementById("modal-total-price").textContent=formatBRL(s.totalPrice);
+      const warning=document.getElementById("modal-min-warning"), warningText=document.getElementById("modal-min-warning-text"), send=document.getElementById("send-whatsapp-btn");
+      warning.classList.toggle("hidden",s.reachedMin||s.totalItems===0);
+      warningText.textContent=`O pedido mínimo é ${formatBRL(CONFIG_LOJA.pedidoMinimo)}. Adicione mais ${formatBRL(s.missingForMin)} para liberar o envio.`;
+      send.disabled=!s.reachedMin||s.totalItems===0;
+      if(!s.itemsList.length){container.innerHTML='<p class="text-sm text-slate-500 text-center py-5">Seu carrinho está vazio.</p>';return;}
+      container.innerHTML=s.itemsList.map(item=>`<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70"><div class="flex items-center gap-2 min-w-0"><span class="text-2xl">${getEmoji(item)}</span><div class="min-w-0"><p class="text-xs font-bold truncate">${escapeHtml(item.nome)}</p><p class="text-[11px] text-slate-500">${item.qty}x ${formatBRL(item.preco)} • <strong>${formatBRL(item.subtotal)}</strong></p></div></div><div class="flex items-center gap-1"><button type="button" data-id="${escapeHtml(item.id)}" data-delta="-1" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700">−</button><span class="w-5 text-center text-xs font-bold">${item.qty}</span><button type="button" data-id="${escapeHtml(item.id)}" data-delta="1" class="w-7 h-7 rounded-lg bg-brand-600 text-white">+</button></div></div>`).join("");
+      container.querySelectorAll("button[data-id]").forEach(b=>b.addEventListener("click",()=>updateItemQuantity(b.dataset.id,Number(b.dataset.delta))));
     }
-
-    function validateForm() {
-      const nameEl = document.getElementById("customer-name");
-      const addrEl = document.getElementById("customer-address");
-      const sameEl = document.getElementById("same-address-checkbox");
-      const okName = !!nameEl.value.trim();
-      const okAddr = sameEl.checked || !!addrEl.value.trim();
-      document.getElementById("error-name").classList.toggle("hidden", okName);
-      document.getElementById("error-address").classList.toggle("hidden", okAddr);
-      return okName && okAddr;
+    function validateCheckoutForm() {
+      const name=document.getElementById("customer-name"), address=document.getElementById("customer-address"), same=document.getElementById("same-address-checkbox");
+      const validName=!!name.value.trim(), validAddress=same.checked||!!address.value.trim();
+      document.getElementById("error-name").classList.toggle("hidden",validName); name.classList.toggle("border-rose-500",!validName);
+      document.getElementById("error-address").classList.toggle("hidden",validAddress); address.classList.toggle("border-rose-500",!validAddress);
+      return validName&&validAddress;
     }
-
-    function buildWhatsAppText() {
-      const s = getCartSummary();
-      const name = document.getElementById("customer-name").value.trim();
-      const same = document.getElementById("same-address-checkbox").checked;
-      const addr = document.getElementById("customer-address").value.trim();
-      const notes = document.getElementById("customer-notes").value.trim();
-
-      const lines = [
-        `*PEDIDO - ${CONFIG_LOJA.nomeLoja.toUpperCase()}*`,
-        `Pedidos até: ${CONFIG_LOJA.diaCorte} | Entrega: ${CONFIG_LOJA.diaEntrega}`,
-        "",
-        `Cliente: ${name}`,
-        `Endereço: ${same ? (addr ? `${addr} (mesmo endereço do último pedido)` : "Mesmo endereço do último pedido") : addr}`
-      ];
-      if (notes) lines.push(`Observações: ${notes}`);
-      lines.push("", "*ITENS:*");
-      s.itemsList.forEach((item, i) => {
-        lines.push(`${i + 1}. ${item.qty}x ${item.nome} (${item.unidade}) — ${formatBRL(item.subtotal)}`);
-        if (item.isBasket && Array.isArray(item.customItens) && item.customItens.length) {
-          lines.push(`   • Composição: ${item.customItens.join(", ")}`);
-        }
-      });
-      lines.push("", `*TOTAL: ${formatBRL(s.totalPrice)}*`, "", `Pagamento via Pix (${CONFIG_LOJA.tipoChavePix}): ${CONFIG_LOJA.chavePix}`);
+    function buildWhatsAppOrderText() {
+      const s=getCartSummary(), name=document.getElementById("customer-name").value.trim();
+      const same=document.getElementById("same-address-checkbox").checked;
+      const address=document.getElementById("customer-address").value.trim();
+      const notes=document.getElementById("customer-notes").value.trim();
+      const lines=[`🥬 *NOVO PEDIDO - ${CONFIG_LOJA.nomeLoja.toUpperCase()}*`,`📅 *Entrega prevista:* ${CONFIG_LOJA.diaEntrega}`,"",`👤 *Cliente:* ${name}`,`📍 *Endereço:* ${same?(address?address+" (mesmo endereço do último pedido)":"Mesmo endereço do último pedido"):address}`];
+      if(notes)lines.push(`📝 *Obs:* ${notes}`);
+      lines.push("", "🛒 *ITENS DO PEDIDO:*");
+      s.itemsList.forEach((item,i)=>lines.push(`${i+1}. *${item.qty}x ${item.nome}* (${item.unidade}) — ${formatBRL(item.subtotal)}`));
+      lines.push("",`💰 *TOTAL DO PEDIDO: ${formatBRL(s.totalPrice)}*`,"────────────────────","💠 *Pagamento antecipado via Pix:*",`Chave (${CONFIG_LOJA.tipoChavePix}): ${CONFIG_LOJA.chavePix}`,"_Envie o comprovante por aqui para confirmar a reserva!_");
       return lines.join("\n");
     }
-
-    function openCartModal() {
-      renderModalCart();
-      const m = document.getElementById("checkout-modal");
-      m.classList.remove("hidden"); m.classList.add("flex");
-      document.body.classList.add("overflow-hidden");
+    function handleSendWhatsApp() {
+      const s=getCartSummary(); if(!s.reachedMin){showToast("Pedido mínimo não atingido.","⚠️");return;}
+      if(!validateCheckoutForm()){showToast("Preencha seu nome e endereço.","⚠️");return;}
+      state.customer={name:document.getElementById("customer-name").value.trim(),address:document.getElementById("customer-address").value.trim(),sameAddress:document.getElementById("same-address-checkbox").checked,notes:document.getElementById("customer-notes").value.trim()};
+      saveCustomerToStorage();
+      window.open(`https://wa.me/${CONFIG_LOJA.whatsappNumero}?text=${encodeURIComponent(buildWhatsAppOrderText())}`,"_blank","noopener,noreferrer");
     }
-
-    function closeCartModal() {
-      const m = document.getElementById("checkout-modal");
-      m.classList.add("hidden"); m.classList.remove("flex");
-      document.body.classList.remove("overflow-hidden");
-    }
-
-    function renderAll() {
-      renderBaskets();
-      renderCategoryTabs();
-      renderProducts();
-      renderFooter();
-      renderModalCart();
-    }
+    function openModal() { renderModalCart(); document.getElementById("checkout-modal").classList.remove("hidden"); document.getElementById("checkout-modal").classList.add("flex"); document.body.classList.add("overflow-hidden"); }
+    function closeModal() { const modal=document.getElementById("checkout-modal"); modal.classList.add("hidden"); modal.classList.remove("flex"); document.body.classList.remove("overflow-hidden"); }
 
     function initApp() {
-      document.getElementById("store-name").textContent = CONFIG_LOJA.nomeLoja;
-      document.getElementById("operational-notice").textContent = `Pedidos até ${CONFIG_LOJA.diaCorte} • Entrega ${CONFIG_LOJA.diaEntrega}`;
-      document.getElementById("pix-type-label").textContent = CONFIG_LOJA.tipoChavePix;
-      document.getElementById("pix-key-display").textContent = CONFIG_LOJA.chavePix;
-
-      try {
-        if (localStorage.getItem(STORAGE_KEYS.THEME) === "dark") {
-          document.documentElement.classList.add("dark");
-        }
-      } catch {}
-
-      loadStorage();
-      document.getElementById("customer-name").value = state.customer.name || "";
-      document.getElementById("customer-address").value = state.customer.address || "";
-      document.getElementById("customer-notes").value = state.customer.notes || "";
-      document.getElementById("same-address-checkbox").checked = !!state.customer.sameAddress;
-
-      document.getElementById("theme-toggle-btn").addEventListener("click", () => {
-        const dark = !document.documentElement.classList.contains("dark");
-        document.documentElement.classList.toggle("dark", dark);
-        try { localStorage.setItem(STORAGE_KEYS.THEME, dark ? "dark" : "light"); } catch {}
-      });
-
-      document.getElementById("sync-catalog-btn").addEventListener("click", () => fetchCatalogFromSupabase(true));
-      document.getElementById("product-search").addEventListener("input", e => { state.searchQuery = e.target.value; renderProducts(); });
-
-      document.getElementById("reset-filters-btn").addEventListener("click", () => {
-        if (state.catalogSource === "error") { fetchCatalogFromSupabase(true); return; }
-        state.selectedCategory = "Todos";
-        state.searchQuery = "";
-        document.getElementById("product-search").value = "";
-        renderCategoryTabs();
-        renderProducts();
-      });
-
-      document.getElementById("open-cart-btn").addEventListener("click", openCartModal);
-      document.getElementById("nav-cart-btn").addEventListener("click", openCartModal);
-      document.getElementById("close-modal-btn").addEventListener("click", closeCartModal);
-      document.getElementById("modal-backdrop").addEventListener("click", closeCartModal);
-
-      document.getElementById("close-basket-modal-btn").addEventListener("click", closeBasketModal);
-      document.getElementById("basket-backdrop").addEventListener("click", closeBasketModal);
-      document.getElementById("add-customized-basket-btn").addEventListener("click", () => {
-        if (!state.activeBasket) return;
-        const checked = [...document.querySelectorAll("#basket-modal-items input[type='checkbox']:checked")].map(i => i.value);
-        addBasketToCart(state.activeBasket, checked);
-        closeBasketModal();
-      });
-
-      document.getElementById("clear-cart-btn").addEventListener("click", () => {
-        state.cart = {};
-        saveCart();
-        renderAll();
-      });
-
-      document.getElementById("send-whatsapp-btn").addEventListener("click", () => {
-        const s = getCartSummary();
-        if (!s.reachedMin) { showToast("Pedido mínimo ainda não atingido."); return; }
-        if (!validateForm()) { showToast("Preencha seu nome e endereço."); return; }
-        state.customer = {
-          name: document.getElementById("customer-name").value.trim(),
-          address: document.getElementById("customer-address").value.trim(),
-          sameAddress: document.getElementById("same-address-checkbox").checked,
-          notes: document.getElementById("customer-notes").value.trim()
-        };
-        saveCustomer();
-        window.open(`https://wa.me/${CONFIG_LOJA.whatsappNumero}?text=${encodeURIComponent(buildWhatsAppText())}`, "_blank", "noopener,noreferrer");
-      });
-
-      document.getElementById("copy-order-text-btn").addEventListener("click", () => copyText(buildWhatsAppText(), "Resumo do pedido copiado."));
-      document.getElementById("copy-pix-btn").addEventListener("click", () => copyText(CONFIG_LOJA.chavePix, "Chave Pix copiada."));
-
-      ["customer-name", "customer-address", "customer-notes"].forEach(id => {
-        document.getElementById(id).addEventListener("input", () => {
-          state.customer.name = document.getElementById("customer-name").value;
-          state.customer.address = document.getElementById("customer-address").value;
-          state.customer.notes = document.getElementById("customer-notes").value;
-          saveCustomer();
-          validateForm();
-        });
-      });
-
-      document.getElementById("same-address-checkbox").addEventListener("change", e => {
-        state.customer.sameAddress = e.target.checked;
-        saveCustomer();
-        validateForm();
-      });
-
-      document.addEventListener("keydown", e => {
-        if (e.key === "Escape") { closeCartModal(); closeBasketModal(); }
-      });
-
-      renderAll();
+      document.getElementById("store-name").textContent=CONFIG_LOJA.nomeLoja;
+      document.getElementById("operational-notice").textContent=`Pedidos até ${CONFIG_LOJA.diaCorte} • Entrega ${CONFIG_LOJA.diaEntrega}`;
+      document.getElementById("pix-type-label").textContent=CONFIG_LOJA.tipoChavePix;
+      document.getElementById("pix-key-display").textContent=CONFIG_LOJA.chavePix;
+      initTheme(); loadFromStorage();
+      document.getElementById("customer-name").value=state.customer.name||"";
+      document.getElementById("customer-address").value=state.customer.address||"";
+      document.getElementById("customer-notes").value=state.customer.notes||"";
+      document.getElementById("same-address-checkbox").checked=!!state.customer.sameAddress;
+      renderCategoryTabs(); renderProducts(); renderFooter(); renderModalCart();
+      document.getElementById("theme-toggle-btn").addEventListener("click",toggleTheme);
+      document.getElementById("sync-catalog-btn").addEventListener("click",()=>fetchCatalogFromSupabase(true));
+      document.getElementById("product-search")?.addEventListener("input",e=>{state.searchQuery=e.target.value;renderProducts();});
+      document.getElementById("reset-filters-btn").addEventListener("click",()=>{if(state.catalogSource==="error"){fetchCatalogFromSupabase(true);return;}state.selectedCategory="Todos";state.searchQuery="";const input=document.getElementById("product-search");if(input)input.value="";renderCategoryTabs();renderProducts();});
+      document.getElementById("open-cart-btn").addEventListener("click",openModal);
+      document.getElementById("close-modal-btn").addEventListener("click",closeModal);
+      document.getElementById("modal-backdrop").addEventListener("click",closeModal);
+      document.getElementById("clear-cart-btn").addEventListener("click",()=>{state.cart={};saveCartToStorage();renderProducts();renderFooter();renderModalCart();});
+      document.getElementById("send-whatsapp-btn").addEventListener("click",handleSendWhatsApp);
+      document.getElementById("copy-order-text-btn").addEventListener("click",()=>copyTextToClipboard(buildWhatsAppOrderText(),"Resumo do pedido copiado!"));
+      document.getElementById("copy-pix-btn").addEventListener("click",()=>copyTextToClipboard(CONFIG_LOJA.chavePix,"Chave Pix copiada!"));
+      ["customer-name","customer-address","customer-notes"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{state.customer.name=document.getElementById("customer-name").value;state.customer.address=document.getElementById("customer-address").value;state.customer.notes=document.getElementById("customer-notes").value;saveCustomerToStorage();validateCheckoutForm();}));
+      document.getElementById("same-address-checkbox").addEventListener("change",e=>{state.customer.sameAddress=e.target.checked;saveCustomerToStorage();validateCheckoutForm();});
+      document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
       fetchCatalogFromSupabase(false);
     }
-
-    document.addEventListener("DOMContentLoaded", initApp);
+    document.addEventListener("DOMContentLoaded",initApp);
   </script>
 </body>
 </html>
-```[cite: 1]
-
----
-
-### Pontos de atenção antes de publicar
-* **Dados reais da loja:** ajuste em `CONFIG_LOJA` o número do WhatsApp (`whatsappNumero`), a chave Pix (`chavePix`) e, se quiser, o valor de `pedidoMinimo`[cite: 1].
-* **Preços e composição das cestas:** os valores e itens padrão de `CESTAS_SEMANA` estão como base inicial — você pode ajustar conforme o custo real da sua região[cite: 1].
-* **Categorias no Supabase:** garanta que os produtos cadastrados usem categorias como `Frutas`, `Verduras`, `Legumes` ou `Temperos` para baterem certinho com os filtros[cite: 1].
-
-Você quer testar essa versão direto no seu repositório ou prefere ajustar algum detalhe antes (como incluir seleção de dia de entrega — sexta ou sábado — no formulário ou mudar os valores das cestas)?
